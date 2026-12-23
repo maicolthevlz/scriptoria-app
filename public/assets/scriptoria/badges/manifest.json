@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "badges": [
+    {
+      "key": "badge_first_chapter",
+      "label": "Capítulo Cerrado",
+      "motif": "open-book-check",
+      "src": "/assets/scriptoria/badges/badge_first_chapter.png"
+    },
+    {
+      "key": "badge_revisionist",
+      "label": "Revisionista",
+      "motif": "quill-check",
+      "src": "/assets/scriptoria/badges/badge_revisionist.png"
+    },
+    {
+      "key": "badge_century",
+      "label": "Centuria de Tinta",
+      "motif": "ink-crown",
+      "src": "/assets/scriptoria/badges/badge_century.png"
+    },
+    {
+      "key": "badge_first_words",
+      "label": "Primeras Palabras",
+      "motif": "first-lines",
+      "src": "/assets/scriptoria/badges/badge_first_words.png"
+    },
+    {
+      "key": "badge_night_owl",
+      "label": "Ave Nocturna",
+      "motif": "owl-moon",
+      "src": "/assets/scriptoria/badges/badge_night_owl.png"
+    },
+    {
+      "key": "badge_world_builder",
+      "label": "Constructor de Mundos",
+      "motif": "globe-architect",
+      "src": "/assets/scriptoria/badges/badge_world_builder.png"
+    },
+    {
+      "key": "badge_streak_keeper",
+      "label": "Guardián de la Racha",
+      "motif": "steady-flame",
+      "src": "/assets/scriptoria/badges/badge_streak_keeper.png"
+    },
+    {
+      "key": "badge_chapter_closer",
+      "label": "Cerrador de Capítulos",
+      "motif": "closed-book",
+      "src": "/assets/scriptoria/badges/badge_chapter_closer.png"
+    },
+    {
+      "key": "badge_reviser",
+      "label": "Revisor",
+      "motif": "edit-quill",
+      "src": "/assets/scriptoria/badges/badge_reviser.png"
+    },
+    {
+      "key": "badge_cartographer",
+      "label": "Cartógrafo",
+      "motif": "compass-map",
+      "src": "/assets/scriptoria/badges/badge_cartographer.png"
+    },
+    {
+      "key": "badge_archivist",
+      "label": "Archivista",
+      "motif": "archive-key",
+      "src": "/assets/scriptoria/badges/badge_archivist.png"
+    },
+    {
+      "key": "badge_dialogue_smith",
+      "label": "Forjador de Diálogo",
+      "motif": "dialogue-quotes",
+      "src": "/assets/scriptoria/badges/badge_dialogue_smith.png"
+    },
+    {
+      "key": "badge_metric_poet",
+      "label": "Poeta Métrico",
+      "motif": "meter-stars",
+      "src": "/assets/scriptoria/badges/badge_metric_poet.png"
+    },
+    {
+      "key": "badge_panel_master",
+      "label": "Maestro de Viñeta",
+      "motif": "panel-grid",
+      "src": "/assets/scriptoria/badges/badge_panel_master.png"
+    },
+    {
+      "key": "badge_continuity_hawk",
+      "label": "Ojo de Continuidad",
+      "motif": "watchful-eye",
+      "src": "/assets/scriptoria/badges/badge_continuity_hawk.png"
+    },
+    {
+      "key": "badge_marathoner",
+      "label": "Maratonista",
+      "motif": "long-ribbon",
+      "src": "/assets/scriptoria/badges/badge_marathoner.png"
+    },
+    {
+      "key": "badge_early_riser",
+      "label": "Madrugador",
+      "motif": "sunrise-page",
+      "src": "/assets/scriptoria/badges/badge_early_riser.png"
+    },
+    {
+      "key": "badge_finisher",
+      "label": "Rematador",
+      "motif": "finish-crown",
+      "src": "/assets/scriptoria/badges/badge_finisher.png"
+    },
+    {
+      "key": "badge_beta_host",
+      "label": "Anfitrión",
+      "motif": "open-library",
+      "src": "/assets/scriptoria/badges/badge_beta_host.png"
+    },
+    {
+      "key": "badge_namer",
+      "label": "Nomenclador",
+      "motif": "name-scroll",
+      "src": "/assets/scriptoria/badges/badge_namer.png"
+    },
+    {
+      "key": "badge_gardener",
+      "label": "Jardinero",
+      "motif": "story-branch",
+      "src": "/assets/scriptoria/badges/badge_gardener.png"
+    },
+    {
+      "key": "badge_cartomancer",
+      "label": "Cartomante",
+      "motif": "timeline-orbit",
+      "src": "/assets/scriptoria/badges/badge_cartomancer.png"
+    },
+    {
+      "key": "badge_ink_stained",
+      "label": "Manos Manchadas",
+      "motif": "ink-drop",
+      "src": "/assets/scriptoria/badges/badge_ink_stained.png"
+    },
+    {
+      "key": "badge_lighthouse",
+      "label": "Faro",
+      "motif": "guiding-lighthouse",
+      "src": "/assets/scriptoria/badges/badge_lighthouse.png"
+    },
+    {
+      "key": "badge_keeper_of_canon",
+      "label": "Custodio",
+      "motif": "canon-shield",
+      "src": "/assets/scriptoria/badges/badge_keeper_of_canon.png"
+    },
+    {
+      "key": "badge_first_reader",
+      "label": "Primer Lector",
+      "motif": "reading-lamp",
+      "src": "/assets/scriptoria/badges/badge_first_reader.png"
+    },
+    {
+      "key": "badge_cartel",
+      "label": "Rotulista",
+      "motif": "lettering-brush",
+      "src": "/assets/scriptoria/badges/badge_cartel.png"
+    }
+  ]
+}

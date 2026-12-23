@@ -1,0 +1,21 @@
+{
+  // Comprueba TODO el código fuente, no solo lo alcanzable desde `main.ts`.
+  //
+  // `tsconfig.app.json` declara `files: ["src/main.ts"]`, que es lo correcto
+  // para construir la app: solo entra lo que se usa. Pero como comprobación de
+  // tipos deja un agujero — un fichero que todavía no importa nadie es
+  // invisible. Aquí se coló `this.exporter.toMarkdown(bundle)`, un método que
+  // no existe, y `npm run lint` dio verde porque nunca miró el fichero.
+  //
+  // Un módulo sin cablear es exactamente cuando más falta hace comprobarlo:
+  // es código que aún no ha corrido nunca.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": ["node"] },
+  "include": ["src/**/*.ts"],
+  // Las funciones de `supabase/functions` corren en Deno: globales y URLs de
+  // import que esta configuracion no entiende. Sus pruebas ya las ejecuta
+  // vitest, que las transpila con el tsconfig raiz.
+  // Los Web Workers se compilan por Angular con el lib `webworker`; incluirlos
+  // aquí mezclaría ese lib con `dom` y duplicaría sus declaraciones globales.
+  "exclude": ["src/**/*.spec.ts", "src/**/*.worker.ts"]
+}

@@ -1,0 +1,19 @@
+<div class="splash-container">
+  <app-visual-asset assetKey="splashHero" [priority]="true" />
+  <div class="splash-vignette" aria-hidden="true"></div>
+  <div class="splash-stars" aria-hidden="true"></div>
+
+  <div class="splash-content">
+    <app-scriptoria-brand
+      variant="stacked"
+      [size]="96"
+      [tagline]="true"
+    />
+
+    <span class="session-status">
+      <span aria-hidden="true"></span>
+      
+      {{ tr('Abriendo tu estudio') }}
+    </span>
+  </div>
+</div>

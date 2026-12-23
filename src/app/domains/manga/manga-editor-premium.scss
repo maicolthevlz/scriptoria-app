@@ -1,0 +1,27 @@
+:host { --studio-copper: #df9a61; --studio-line: #b981513a; }
+:host {
+.manga-page, .manga-detail { min-width: 0; }
+.studio-topbar, .document-heading { border: 1px solid var(--studio-line); background: linear-gradient(130deg,#281c13,#130f0c 65%); border-radius: 14px; padding: 22px; }
+.studio-topbar h1, .medium-identity { display: flex; align-items: center; gap: 14px; color: #f4dfc5; font-family: var(--scr-font-reading, Georgia, serif); }
+.studio-topbar h1 { font-size: clamp(26px,3vw,38px); }
+.medium-identity { margin-bottom: 18px; font-size: clamp(20px,2vw,28px); }
+app-editor-mark { color: var(--studio-copper); flex: none; }
+.eyebrow { color: var(--studio-copper); letter-spacing: .12em; }
+.manga-page button, .manga-detail button, .manga-page select, .manga-detail select { border-radius: 8px; }
+.panel-preview { border-color: var(--studio-line); background: #15110e; box-shadow: 0 14px 32px #0004; }
+.panel-preview blockquote { border: 1px solid #dbc8af; background: #f2e9da; color: #201810; border-radius: 18px 18px 18px 2px; }
+.panel-preview .narration { border-left: 3px solid #db9959; background: #402a15; color: #f8d9a7; }
+.panel-preview .thought { border-radius: 18px; }
+.panel-card, .document-card, .production-card { border-color: var(--studio-line); background: #1b1510; }
+.manga-page[data-editor-experience='MANGA'] .studio-topbar { border-left: 3px solid #c9ad83; }
+.manga-page[data-editor-experience='COMIC'] .studio-topbar { border-left: 3px solid #df8b45; }
+.manga-detail[data-editor-experience='COMIC'] .preview-stage { background: radial-gradient(ellipse at 70% 15%,#573019,#15100b); }
+.manga-detail input, .manga-detail textarea, .manga-detail select { min-width: 0; }
+@media(max-width:760px) {
+  .studio-topbar, .document-heading { padding: 16px; border-radius: 12px; }
+  .studio-topbar h1 { font-size: 26px; gap: 10px; }
+  .medium-identity { font-size: 21px; gap: 10px; }
+  .manga-page button, .manga-detail button { min-height: 44px; }
+  .manga-detail input, .manga-detail textarea, .manga-detail select { font-size: 16px; }
+}
+}

@@ -1,0 +1,196 @@
+{
+  "events": [
+    {
+      "id": "ev1",
+      "roles": {
+        "elena": "MUERE"
+      },
+      "title": "La caída de Elena",
+      "sortValue": 500,
+      "documentId": "c5"
+    }
+  ],
+  "threads": [
+    {
+      "id": "t1",
+      "name": "La traición de Aldo",
+      "entityIds": [
+        "marcus"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "elena",
+      "name": "Elena",
+      "typeKey": "CHARACTER",
+      "enumeratedFields": [
+        {
+          "label": "Ojos",
+          "value": "verdes",
+          "fieldKey": "OJOS",
+          "vocabulary": [
+            "verdes",
+            "azules",
+            "marrones",
+            "grises"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus",
+      "typeKey": "CHARACTER",
+      "enumeratedFields": []
+    },
+    {
+      "id": "nadie",
+      "name": "Nadie",
+      "typeKey": "CHARACTER",
+      "enumeratedFields": []
+    },
+    {
+      "id": "puñal",
+      "name": "Puñal de obsidiana",
+      "typeKey": "OBJECT",
+      "enumeratedFields": []
+    }
+  ],
+  "mentions": [
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "marcus",
+      "excerpts": [],
+      "documentId": "c2"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "elena",
+      "excerpts": [],
+      "documentId": "c2"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "puñal",
+      "excerpts": [],
+      "documentId": "c4"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "marcus",
+      "excerpts": [],
+      "documentId": "c1"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "elena",
+      "excerpts": [],
+      "documentId": "c1"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "marcus",
+      "excerpts": [
+        "Sus ojos verdes buscaban a Marcus entre la gente."
+      ],
+      "documentId": "c3"
+    },
+    {
+      "roles": [
+        "MENTIONED",
+        "POV"
+      ],
+      "entityId": "elena",
+      "excerpts": [
+        "Elena cruzó el patio."
+      ],
+      "documentId": "c3"
+    },
+    {
+      "roles": [
+        "MENTIONED"
+      ],
+      "entityId": "elena",
+      "excerpts": [
+        "Elena volvió sola.",
+        "Sus ojos azules no delataban nada."
+      ],
+      "documentId": "c7"
+    }
+  ],
+  "documents": [
+    {
+      "id": "c1",
+      "order": 1,
+      "title": "Capítulo 1",
+      "wordCount": 900
+    },
+    {
+      "id": "c2",
+      "order": 2,
+      "title": "Capítulo 2",
+      "wordCount": 900
+    },
+    {
+      "id": "c3",
+      "order": 3,
+      "title": "Capítulo 3",
+      "wordCount": 900
+    },
+    {
+      "id": "c4",
+      "order": 4,
+      "title": "Capítulo 4",
+      "wordCount": 900
+    },
+    {
+      "id": "c5",
+      "order": 5,
+      "title": "Capítulo 5",
+      "wordCount": 900
+    },
+    {
+      "id": "c6",
+      "order": 6,
+      "title": "Capítulo 6",
+      "wordCount": 900
+    },
+    {
+      "id": "c7",
+      "order": 7,
+      "title": "Capítulo 7",
+      "wordCount": 900
+    },
+    {
+      "id": "c8",
+      "order": 8,
+      "title": "Capítulo 8",
+      "wordCount": 900
+    },
+    {
+      "id": "c9",
+      "order": 9,
+      "title": "Capítulo 9",
+      "wordCount": 900
+    },
+    {
+      "id": "c10",
+      "order": 10,
+      "title": "Capítulo 10",
+      "wordCount": 900
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+/node_modules
+/www
+/android
+/.angular
+.env
+.env.*
+!.env.example
+src/environments/environment.local.ts
+coverage
+*.log
+/supabase/.temp/
+
+# CodeGraph local index
+.codegraph/
+
+# Cuentas de prueba del laboratorio de rendimiento
+tools/perf/.users.json
+tools/perf/*.json
+!tools/perf/package.json
+
+# Índice generado por graphify (se regenera; ~13 MB)
+graphify-out/
+
+# Configuración local de otros agentes
+.opencode/
+opencode.json
+
+# Capturas y scripts de depuración puntuales
+scriptoria-*.png
+!/resources/branding/scriptoria-app-icon-master.png
+trace-lucide-chain.js
+/artifacts/
+
+# Claves de firma de Android. Nunca deben entrar al repositorio: quien las
+# tenga puede publicar actualizaciones haciéndose pasar por Scriptoria.
+*.jks
+*.keystore
+keystore.properties
+# OneSignal plugin run state (local-only; never commit).
+.onesignal/
+
+# Local staging load credentials/sessions (never commit).
+tools/load-test/.local/
+
+# Workspaces de compilación y evidencia local: 29 GB en ~168.000 archivos,
+# incluidos APK/AAB firmados y copias completas de node_modules por candidato.
+# Son salida reproducible desde las fuentes, no fuentes. Los informes de
+# docs/release/ citan rutas de aquí: esa evidencia vive solo en disco y debe
+# archivarse aparte, no en el historial de git.
+/out-tsc
+
+# Copias puntuales previas a una refactorización.
+/backup-junior
+
+# Caches y locks de Gradle de la plantilla nativa. tools/release/common.mjs
+# ya los excluye del inventario de fuentes del candidato; se conservan el
+# wrapper, los scripts y los paquetes Java llamados «build».
+native/android/project/.gradle/
+
+# Descarga suelta en la raíz, sin relación con el proyecto.
+/ec802ffb-4471-4820-bf26-a2589de5f286 (1).png
+
+# Estado local de herramientas y configuraciones por máquina.
+/.wrangler/
+**/.claude/settings.local.json
+**/__pycache__/
+*.py[cod]
+local.properties
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Credenciales, archivos de firma y datos privados de ejecución.
+*.pem
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+*.apk
+*.aab
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.har
+
+# Copia comprimida de los diseños versionados en el directorio homónimo.
+/Mascota y assets Scriptoria (1).zip

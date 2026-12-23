@@ -1,0 +1,39 @@
+/* Ionic overlays share materials with Angular menus without changing geometry. */
+ion-modal, ion-popover, ion-alert, ion-action-sheet {
+  --background: var(--scr-surface-floating);
+  --color: var(--scr-text-primary);
+  --border-radius: var(--scr-radius-lg);
+  --box-shadow: var(--scr-shadow-lg);
+  --backdrop-opacity: .5;
+  font-family: var(--scr-font-ui);
+}
+
+ion-modal::part(content), ion-popover::part(content) {
+  border: 1px solid var(--scr-border-strong);
+  box-shadow: var(--scr-inset-rule), var(--scr-shadow-lg);
+}
+
+ion-toast {
+  --background: var(--scr-surface-floating);
+  --color: var(--scr-text-primary);
+  --border-color: var(--scr-border-strong);
+  --border-style: solid;
+  --border-width: 1px;
+  --border-radius: var(--scr-radius-md);
+  --box-shadow: var(--scr-contact-shadow);
+  --button-color: var(--scr-accent-contrast);
+  font-family: var(--scr-font-ui);
+}
+
+ion-select, ion-input, ion-textarea {
+  --highlight-color-focused: var(--scr-accent);
+  --placeholder-color: var(--scr-text-muted);
+  --placeholder-opacity: 1;
+}
+
+ion-checkbox, ion-radio, ion-toggle {
+  --checkbox-background-checked: var(--scr-accent);
+  --border-color-checked: var(--scr-accent);
+  --color-checked: var(--scr-accent);
+  --track-background-checked: var(--scr-accent);
+}

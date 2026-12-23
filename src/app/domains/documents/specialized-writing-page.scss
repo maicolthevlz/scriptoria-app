@@ -1,0 +1,61 @@
+/* Scope rich-text presentation to this editor; no manuscript transformations. */
+:host .editor-page .writer-grid { padding: 0; min-width: 0; }
+:host .editor-page .manuscript-column { min-width: 0; }
+:host .editor-page .document-heading { padding-block: 14px; margin-bottom: 12px; }
+:host .editor-page .title-input { font-size: clamp(24px,3vw,36px); line-height: 1.2; min-height: 44px; }
+:host .editor-page .document-summary { border: 0; background: transparent; padding: 0; margin-top: 8px; }
+:host .editor-page .document-summary summary { font-size: 12px; color: var(--scr-text-muted); cursor: pointer; min-height: 28px; }
+:host .editor-page .document-summary textarea { margin-top: 8px; }
+:host .editor-page .document-metrics { padding-block: 8px; }
+:host .smart-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid var(--scr-violet-glow); background: var(--scr-bg-sunken); border-radius: 10px; }
+:host .smart-selection-actions span { width: 100%; overflow-wrap: anywhere; font-size: 12px; color: var(--scr-text-secondary); }
+:host .smart-selection-actions button, :host .smart-private-notes button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--scr-violet-strong); background: var(--scr-panel-strong); color: var(--scr-text-primary); border-radius: 7px; }
+:host .smart-private-notes { margin: 14px 0; border: 1px solid var(--scr-violet-soft); border-radius: 10px; padding: 12px; }
+:host .smart-private-notes summary { cursor: pointer; }
+:host .smart-private-notes article { border-bottom: 1px solid var(--scr-violet-soft); padding: 12px 0; overflow-wrap: anywhere; }
+:host .smart-private-notes blockquote { margin: 0; border-left: 2px solid var(--scr-accent); padding-left: 10px; font-size: 13px; }
+:host .smart-private-notes p { white-space: pre-wrap; font-size: 13px; }
+:host .smart-private-notes textarea { width: 100%; box-sizing: border-box; background: var(--scr-panel-bg); color: var(--scr-text-primary); padding: 10px; font-size: 16px; }
+:host ::ng-deep .scr-smart-mention { text-decoration: underline dotted var(--scr-accent-quiet); text-underline-offset: 4px; cursor: pointer; }
+:host ::ng-deep .scr-narrative-reference { text-decoration: underline var(--scr-accent-quiet); text-underline-offset: 4px; cursor: pointer; }
+:host ::ng-deep .scr-smart-mention:focus-visible { outline: 2px solid var(--scr-accent-contrast); }
+:host .editor-page[data-editor-experience='SCREENPLAY'] ::ng-deep .tiptap { font-family: 'Courier New', monospace; font-size: 17px; line-height: 1.8; max-width: 780px; }
+:host .editor-page[data-editor-experience='STAGE_PLAY'] ::ng-deep .tiptap { font-family: var(--scr-font-reading, Georgia, serif); font-size: 19px; line-height: 1.8; }
+:host .editor-page[data-editor-experience='POETRY'] ::ng-deep .tiptap,
+:host .editor-page[data-editor-experience='LYRICS'] ::ng-deep .tiptap { max-width: 620px; font-family: var(--scr-font-reading, Georgia, serif); font-size: 20px; line-height: 1.9; padding-block: 24px; }
+:host .editor-page[data-editor-experience='AUDIO_FICTION'] ::ng-deep .tiptap { font-size: 18px; line-height: 1.7; }
+:host .editor-page ::ng-deep .toolbar { border-bottom-color: var(--scr-violet-glow); }
+@media(max-width:760px) {
+  :host .editor-page .writer-toolbar { position: relative; grid-template-columns: 1fr; margin-bottom: 14px; }
+  :host .editor-page .writer-toolbar .back-link { display: none; }
+  :host .editor-page .writer-toolbar .toolbar-actions { width: 100%; min-width: 0; justify-self: stretch; justify-content: flex-start; flex-wrap:wrap; padding-bottom: 0; }
+  :host .editor-page .writer-toolbar .toolbar-actions button { flex: 0 0 auto; max-width: none; min-height: 44px; }
+  :host .editor-page .writer-toolbar .mode-switch { grid-column: 1; grid-row: 2; }
+  :host .editor-page .document-heading { padding-block: 8px; }
+  :host .editor-page .document-heading .heading-meta { margin-bottom: 8px; }
+  :host .editor-page .document-heading .title-input { font-size: 25px; margin: 0; }
+  :host .editor-page ::ng-deep .tiptap { padding: 18px 10px; font-size: 18px; }
+  :host .editor-page[data-editor-experience='SCREENPLAY'] ::ng-deep .tiptap { font-size: 15px; max-width: 100%; }
+}
+
+/* A compact disclosure replaces the permanently expanded advanced form. */
+:host .writer-options {position:relative;min-width:0;align-self:center;padding:0;margin:0;border:0;background:transparent}
+:host .writer-options summary {display:flex;align-items:center;min-height:44px;padding:8px;gap:4px;cursor:pointer;color:var(--scr-text-primary);font:inherit;font-size:var(--scr-type-small);list-style:none;border:1px solid var(--scr-border);border-radius:var(--scr-radius-sm)}
+:host .writer-options summary::-webkit-details-marker {display:none}
+:host .writer-options summary::after {content:'⌄';margin-inline-start:6px}
+:host .writer-options summary:focus-visible {outline:2px solid var(--scr-accent);outline-offset:2px}
+:host .writer-options-menu {position:absolute;z-index:40;inset-inline-end:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(280px,calc(100vw - 40px));max-height:60dvh;overflow-y:auto;padding:8px;border:1px solid var(--scr-border-strong);border-radius:var(--scr-radius-md);background:var(--scr-panel-strong);box-shadow:var(--scr-shadow-lg)}
+:host .writer-options-menu button {text-align:start;min-height:44px;white-space:normal}
+@media(max-width:760px){
+ :host .editor-page .writer-toolbar {gap:8px;padding:8px;min-width:0;position:relative}
+ :host .editor-page .writer-toolbar .toolbar-actions {gap:6px;position:relative}
+ :host .editor-page .writer-toolbar .writer-options {position:static}
+ :host .editor-page .writer-toolbar .toolbar-actions > button {min-width:0;max-width:100%;padding-inline:6px}
+ :host .editor-page .writer-toolbar .mode-switch {width:100%;min-width:0;display:flex}
+ :host .editor-page .writer-toolbar .mode-switch button {flex:1;min-width:0;min-height:44px;white-space:normal}
+ :host .editor-page .heading-meta {flex-wrap:wrap;align-items:flex-start;gap:8px}
+ :host .editor-page .heading-meta .eyebrow {flex-wrap:wrap;gap:8px;max-width:100%}
+ :host .editor-page .heading-meta label {flex:none;max-width:100%;min-height:44px}
+ :host .editor-page .heading-meta select {width:auto;min-width:130px;min-height:44px;max-width:100%}
+ :host .editor-page .writer-project-context {overflow-wrap:anywhere}
+}

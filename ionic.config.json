@@ -1,0 +1,1 @@
+{ "name": "Scriptoria", "type": "angular-standalone", "integrations": { "capacitor": {} } }

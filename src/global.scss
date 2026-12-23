@@ -1,0 +1,1329 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+
+/* ═══════════════════════════════════════════════════════════════════
+   SCRIPTORIA — GLOBAL LAYER
+
+   1. Reset + document
+   2. Typography
+   3. Form + control primitives
+   4. Shell scaffolding classes
+   5. Legacy class bridge (pre-remake surfaces, restyled in place)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Reset + document ──────────────────────────────────────────── */
+
+* {
+  box-sizing: border-box;
+
+  /* Scrollbars belong to the surface, not to the OS. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scr-border-strong) transparent;
+}
+
+/* Route-owned modal forms must own interaction above the global navigation.
+   This also releases their bottom inset, rather than hiding clipped actions. */
+app-shell:has(.ion-page:not(.ion-page-hidden) [aria-modal='true']) app-mobile-bottom-nav {visibility:hidden;pointer-events:none}
+app-shell:has(.ion-page:not(.ion-page-hidden) [aria-modal='true']) .shell {--scr-shell-nav-offset:0px}
+ion-app:has(.ion-page:not(.ion-page-hidden) [aria-modal='true']) app-quick-idea-fab .idea-fab,
+ion-app:has(.ion-page:not(.ion-page-hidden) .editor-page) app-quick-idea-fab .idea-fab {display:none}
+
+html {
+  background: var(--scr-bg);
+}
+
+/*
+ * The native adaptive banner is drawn by Android *outside* the WebView, over
+ * the bottom of the page. Padding `ion-app` reserves room for it in normal
+ * flow, but `position: fixed` children resolve against the viewport and ignore
+ * ancestor padding entirely — so the bottom navigation stayed glued to the
+ * screen edge and the banner covered it completely (seen on an Android
+ * emulator with the AdMob test banner).
+ *
+ * Publishing the reserved height as a variable lets the fixed chrome lift
+ * itself. It is 0px whenever no banner is showing.
+ */
+:root {
+  --scr-ad-banner-height: 0px;
+}
+
+html.scr-ad-banner-visible {
+  --scr-ad-banner-height: max(60px, env(safe-area-inset-bottom));
+}
+
+html.scr-ad-banner-visible ion-app {
+  padding-bottom: var(--scr-ad-banner-height);
+}
+
+/* `dir` is set from the active interface locale. Use logical alignment so an
+   eventual RTL catalog does not require structural stylesheet rewrites. */
+html[dir='rtl'] input,
+html[dir='rtl'] textarea {
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+
+body,
+ion-app {
+  margin: 0;
+  /* Keep the global wallpaper layers after the global reset. `global.scss`
+     is loaded after `theme/atmosphere.scss`; a shorthand background here
+     used to erase the equipped Premium wallpaper before it could be painted. */
+  background-color: var(--scr-bg);
+  background-image:
+    linear-gradient(var(--scr-theme-wallpaper-overlay, transparent), var(--scr-theme-wallpaper-overlay, transparent)),
+    var(--scr-theme-wallpaper, none),
+    var(--scr-atmosphere-canvas, var(--scr-bg));
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-attachment: fixed;
+  color: var(--scr-text-primary);
+  font-family: var(--scr-font-body);
+  font-size: var(--scr-type-body);
+  line-height: var(--scr-leading-normal);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The global cosmetic canvas is intentionally outside the shell. The fixed
+   ambient renderer is a sibling of app-shell, so it can stay above this base
+   layer and below all application content. */
+ion-app { background: transparent; }
+
+@media (max-width: 767px) {
+  body {
+    background-image:
+      linear-gradient(var(--scr-theme-wallpaper-overlay, transparent), var(--scr-theme-wallpaper-overlay, transparent)),
+      var(--scr-theme-wallpaper-mobile, var(--scr-theme-wallpaper, none)),
+      var(--scr-atmosphere-canvas, var(--scr-bg));
+    background-attachment: scroll;
+  }
+}
+
+/* There must be only one vertical scroller per route. Ionic's ion-content is
+   that owner; the shell only supplies it a bounded flex slot. */
+app-shell .shell-content > ion-router-outlet {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+app-shell .shell-content > ion-router-outlet ion-content {
+  /* The keyboard inset is published by KeyboardInsetService from
+     visualViewport, because on Android the layout viewport (and therefore
+     dvh) does not shrink when the IME opens. Adding it here means the scroll
+     area ends above the keyboard, so the caret and the last rows stay
+     reachable. It is 0px whenever the keyboard is closed. */
+  --padding-bottom: calc(
+    var(--scr-shell-nav-offset, 0px) + var(--scr-keyboard-inset, 0px)
+  );
+}
+
+app-shell .shell-content > ion-router-outlet ion-content::part(scroll) {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/*
+ * Android 12+ answers an overscroll by stretching the scrolled content. The
+ * shell's atmosphere and the fixed bottom navigation are not part of that
+ * scroller, so they stay put while the page rubber-bands against them — the
+ * content visibly distorts against a static background.
+ *
+ * `none` keeps the containment `contain` already gave us and additionally
+ * suppresses the stretch. Scoped to coarse pointers so desktop trackpad
+ * overscroll is untouched. Nothing here uses pull-to-refresh.
+ */
+@media (pointer: coarse) {
+  app-shell .shell-content > ion-router-outlet ion-content::part(scroll) {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Fixed ambient and texture layers live in theme/atmosphere.scss. A work's
+   colour may tint those layers without repainting component surfaces. */
+html[data-project-tinted='true'] {
+  --scr-atmosphere-glow: color-mix(in srgb, var(--scr-project-tint) 18%, var(--scr-violet-soft));
+}
+
+::selection {
+  background: var(--scr-violet-strong);
+  color: var(--scr-text-primary);
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--scr-radius-pill);
+  background: var(--scr-border-strong);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover { background: var(--scr-text-muted); background-clip: content-box; }
+
+/* ── 2. Typography ────────────────────────────────────────────────── */
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--scr-weight-semibold); }
+
+h1 {
+  font-family: var(--scr-font-display);
+  font-size: var(--scr-type-display);
+  font-weight: var(--scr-weight-semibold);
+  line-height: 1.12;
+  letter-spacing: var(--scr-tracking-display);
+  text-wrap: balance;
+}
+
+h2 {
+  font-family: var(--scr-font-display);
+  font-size: var(--scr-type-title);
+  line-height: var(--scr-leading-tight);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* h3 and below are product chrome, not editorial — sans, per spec §4. */
+h3 { font-size: var(--scr-type-heading); line-height: var(--scr-leading-snug); }
+h4, h5, h6 { font-size: var(--scr-type-body); line-height: var(--scr-leading-snug); }
+
+p { margin: 0; line-height: var(--scr-leading-relaxed); }
+small { font-size: var(--scr-type-small); }
+
+a {
+  color: var(--scr-accent-quiet);
+  text-decoration: none;
+  transition: color var(--scr-duration-fast) var(--scr-ease);
+}
+
+a:hover { color: var(--scr-accent-contrast); }
+
+
+.scr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scr-space-2);
+  color: var(--scr-text-muted);
+  font-size: var(--scr-type-eyebrow);
+  font-weight: var(--scr-weight-semibold);
+  letter-spacing: var(--scr-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+
+.scr-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scr-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.scr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 3. Form + control primitives ─────────────────────────────────── */
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button { cursor: pointer; }
+
+@media (max-width: 767px) {
+  /* Prevent iOS Safari from zooming the whole route when a form or manuscript
+     field receives focus. Larger user-preferred text remains untouched. */
+  input, select, textarea { font-size: max(16px, 1em); }
+}
+
+/*
+ * Disabled still has to be readable.
+ *
+ * At .48 the label of a filled button — white text over an accent fill —
+ * dropped to roughly 2:1 against its own background and became genuinely
+ * hard to read on a phone. A disabled control should look unavailable, not
+ * unlabelled: if the reader cannot tell what the button says, they cannot
+ * work out what to do to enable it.
+ *
+ * Saturation carries "inactive" here, so the dimming can stay mild.
+ */
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: .72;
+  filter: saturate(.55);
+}
+
+input, textarea, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-md);
+  background: var(--scr-panel-inset);
+  color: var(--scr-text-primary);
+  outline: none;
+  transition:
+    border-color var(--scr-duration-fast) var(--scr-ease),
+    box-shadow var(--scr-duration-fast) var(--scr-ease);
+}
+
+textarea { min-height: 96px; resize: vertical; line-height: var(--scr-leading-relaxed); }
+
+input::placeholder, textarea::placeholder { color: var(--scr-text-muted); }
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--scr-accent);
+  box-shadow: 0 0 0 3px var(--scr-violet-soft);
+}
+
+:is(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  border-radius: var(--scr-radius-xs);
+  outline: 2px solid var(--scr-focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--scr-focus-halo);
+}
+
+input[type='checkbox'], input[type='radio'] {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--scr-accent);
+}
+
+label { display: grid; gap: 6px; font-size: var(--scr-type-small); font-weight: var(--scr-weight-medium); }
+
+/* Buttons — one system, three intents. */
+.scr-button,
+.primary,
+.secondary,
+.ghost-button,
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--scr-space-2);
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--scr-radius-md);
+  font-size: var(--scr-type-small);
+  font-weight: var(--scr-weight-semibold);
+  line-height: var(--scr-leading-tight);
+  text-align: center;
+  white-space: normal;
+  transition:
+    background var(--scr-duration-fast) var(--scr-ease),
+    border-color var(--scr-duration-fast) var(--scr-ease),
+    color var(--scr-duration-fast) var(--scr-ease),
+    transform var(--scr-duration-fast) var(--scr-ease);
+}
+
+.scr-button:active:not(:disabled),
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) { transform: translateY(1px); }
+
+.scr-button.is-primary,
+.primary {
+  background: var(--scr-accent);
+  color: var(--scr-text-on-accent);
+  border-color: color-mix(in srgb, var(--scr-accent) 80%, var(--scr-text-primary));
+  box-shadow: var(--scr-inset-rule), var(--scr-contact-shadow);
+}
+
+.scr-button.is-primary:hover:not(:disabled),
+.primary:hover:not(:disabled) { background: var(--scr-accent-hover); }
+
+.scr-button.is-secondary,
+.secondary {
+  border-color: var(--scr-border-subtle);
+  background: var(--scr-surface-subtle);
+  color: var(--scr-text-primary);
+}
+
+.scr-button.is-secondary:hover:not(:disabled),
+.secondary:hover:not(:disabled) {
+  border-color: var(--scr-border-strong);
+  background: var(--scr-panel-hover);
+}
+
+.scr-button.is-ghost,
+.ghost-button,
+.text-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--scr-text-secondary);
+}
+
+.scr-button.is-ghost:hover:not(:disabled),
+.ghost-button:hover:not(:disabled),
+.text-button:hover:not(:disabled) {
+  background: var(--scr-panel-hover);
+  color: var(--scr-text-primary);
+}
+
+.text-button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--scr-radius-md);
+  font-weight: var(--scr-weight-semibold);
+}
+
+.scr-button.is-danger,
+.danger-button {
+  border-color: var(--scr-danger-soft);
+  background: var(--scr-danger-soft);
+  color: var(--scr-danger);
+}
+
+.scr-button.is-danger:hover:not(:disabled),
+.danger-button:hover:not(:disabled) { border-color: var(--scr-danger); }
+
+.scr-button.is-block,
+.primary.is-block { width: 100%; }
+
+/* Icon-only control. */
+.scr-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-md);
+  background: transparent;
+  color: var(--scr-text-secondary);
+  transition: all var(--scr-duration-fast) var(--scr-ease);
+}
+
+.scr-icon-button:hover:not(:disabled) {
+  border-color: var(--scr-border-strong);
+  background: var(--scr-panel-hover);
+  color: var(--scr-text-primary);
+}
+
+.scr-icon-button.is-active {
+  border-color: var(--scr-violet-strong);
+  background: var(--scr-violet-soft);
+  color: var(--scr-accent-contrast);
+}
+
+/* Feedback. */
+.error, .error-text {
+  padding: 10px 13px;
+  border: 1px solid var(--scr-danger-soft);
+  border-radius: var(--scr-radius-md);
+  background: var(--scr-danger-soft);
+  color: var(--scr-danger);
+  font-size: var(--scr-type-small);
+}
+
+.error-text { padding: 0; border: 0; background: transparent; }
+
+.success { color: var(--scr-success); font-size: var(--scr-type-small); }
+
+/* ── 4. Shell scaffolding ─────────────────────────────────────────── */
+
+.scr-panel {
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-lg);
+  background-color: var(--scr-surface-subtle);
+  background-image: var(--scr-surface-sheen);
+  box-shadow: var(--scr-inset-rule);
+}
+
+
+/* The standard content column for every rebuilt route. */
+.scr-page {
+  width: 100%;
+  max-width: var(--scr-content-max);
+  margin-inline: auto;
+  padding:
+    var(--scr-space-6)
+    max(var(--scr-page-inline), var(--scr-safe-right))
+    calc(var(--scr-space-12) + var(--scr-safe-bottom));
+  padding-left: max(var(--scr-page-inline), var(--scr-safe-left));
+}
+
+.scr-page.is-narrow { max-width: 780px; }
+.scr-page.is-wide { max-width: none; }
+
+.scr-stack { display: grid; gap: var(--scr-space-6); }
+.scr-stack.is-tight { gap: var(--scr-space-3); }
+
+.scr-grid {
+  display: grid;
+  gap: var(--scr-density-gap);
+  grid-template-columns: repeat(auto-fill, minmax(var(--scr-grid-min, 240px), 1fr));
+}
+
+/* Horizontal scroller for filter chip rows on touch. */
+.scr-scroller {
+  display: flex;
+  gap: var(--scr-space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.scr-scroller::-webkit-scrollbar { display: none; }
+.scr-scroller > * { flex: none; scroll-snap-align: start; }
+
+
+/* ── 5. Legacy class bridge ───────────────────────────────────────── */
+/* Surfaces not yet rebuilt component-by-component still render through
+   these names. Restyling them here means no route drops back to the old
+   look mid-navigation. New code should use the primitives above. */
+
+.page, .wizard {
+  width: min(100%, var(--scr-content-max));
+  min-height: 100%;
+  margin-inline: auto;
+  padding:
+    calc(var(--scr-space-6) + var(--scr-safe-top))
+    clamp(16px, 3vw, 32px)
+    calc(var(--scr-space-12) + var(--scr-safe-bottom));
+}
+
+.wizard { width: min(100%, 780px); }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scr-space-3);
+  margin-bottom: var(--scr-space-6);
+}
+
+.eyebrow {
+  color: var(--scr-text-muted);
+  font-size: var(--scr-type-eyebrow);
+  font-weight: var(--scr-weight-semibold);
+  letter-spacing: var(--scr-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.muted { color: var(--scr-text-secondary); }
+
+.brand { display: flex; align-items: center; gap: 10px; font-weight: var(--scr-weight-bold); letter-spacing: 0; }
+
+form { display: grid; gap: var(--scr-space-4); margin: var(--scr-space-6) 0 var(--scr-space-4); }
+
+.password { display: flex; }
+.password input { border-radius: var(--scr-radius-md) 0 0 var(--scr-radius-md); }
+
+.icon-button {
+  /* This is a flex item next to a flexible input, and its label is a word
+     ("Mostrar" / "Ocultar"), not a glyph. Without these it is squeezed to
+     min-width and the word breaks across two lines — seen on an Android
+     emulator at 411dp. */
+  flex: none;
+  white-space: nowrap;
+  min-width: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--scr-border-subtle);
+  border-left: 0;
+  border-radius: 0 var(--scr-radius-md) var(--scr-radius-md) 0;
+  background: var(--scr-panel-inset);
+  color: var(--scr-text-secondary);
+  font-size: var(--scr-type-micro);
+}
+
+.check { grid-template-columns: auto 1fr; align-items: center; }
+
+.divider { margin: var(--scr-space-4) 0; color: var(--scr-text-muted); text-align: center; font-size: var(--scr-type-small); }
+
+/* Cards, lists, entities. */
+.project-list { display: grid; gap: var(--scr-density-gap); }
+
+.project-card,
+.entity-card,
+.module-grid article,
+.module-card-link,
+.quick-create,
+details {
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-lg);
+  background-color: var(--scr-panel-bg);
+  background-image: var(--scr-surface-sheen);
+  color: var(--scr-text-primary);
+  transition:
+    transform var(--scr-duration-fast) var(--scr-ease-out),
+    border-color var(--scr-duration-fast) var(--scr-ease),
+    background var(--scr-duration-fast) var(--scr-ease),
+    box-shadow var(--scr-duration-fast) var(--scr-ease);
+}
+
+/* Every openable surface answers the pointer by the same token amount, so the
+   whole product feels like one material rather than a dozen hover styles. */
+@media (hover: hover) {
+  .project-card:hover,
+  .entity-card:hover,
+  .module-grid article:hover,
+  .module-card-link:hover,
+  .quick-create:hover {
+    transform: translateY(calc(var(--scr-lift) * -1));
+    border-color: var(--scr-border-strong);
+    box-shadow: var(--scr-shadow-md);
+  }
+}
+
+.project-card:active,
+.entity-card:active,
+.module-card-link:active,
+.quick-create:active {
+  transform: translateY(0) scale(.994);
+  transition-duration: var(--scr-duration-instant);
+}
+
+.project-card:hover,
+.entity-card:hover,
+.module-card-link:hover { border-color: var(--scr-border-strong); background: var(--scr-panel-hover); }
+
+.project-card { display: flex; align-items: center; gap: var(--scr-space-4); padding: var(--scr-density-pad); }
+.project-card > span:last-child { display: grid; gap: 4px; min-width: 0; }
+.project-card small, .entity-card small, .module-grid small { color: var(--scr-text-secondary); }
+
+.cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 78px;
+  border-radius: var(--scr-radius-sm);
+  background: var(--scr-cover-fallback);
+  color: var(--scr-text-primary);
+  font-family: var(--scr-font-display);
+  font-size: 1.6rem;
+  font-weight: var(--scr-weight-semibold);
+  overflow: hidden;
+}
+
+.cover.large { width: 88px; height: 118px; margin: auto; font-size: 2.2rem; }
+
+.entity-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--scr-space-3);
+  padding: var(--scr-space-3);
+}
+
+.entity-card > span:nth-child(2) { display: grid; gap: 3px; min-width: 0; }
+.entity-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.entity-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-md);
+  background: var(--scr-panel-inset);
+  color: var(--scr-accent-quiet);
+  font-family: var(--scr-font-display);
+  font-size: 1.25rem;
+  font-weight: var(--scr-weight-semibold);
+  overflow: hidden;
+}
+
+.entity-avatar.large { width: 80px; height: 80px; border-radius: var(--scr-radius-lg); font-size: 2.1rem; }
+
+.entity-grid { display: grid; gap: var(--scr-density-gap); margin: var(--scr-space-5) 0; }
+
+.favorite { color: var(--scr-gold); }
+
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--scr-density-gap); }
+.module-grid article, .module-card-link { display: grid; gap: 6px; min-height: 108px; padding: var(--scr-density-pad); }
+.module-card-link { border-color: var(--scr-violet-strong); }
+
+.quick-create { padding: var(--scr-space-5); }
+
+.actions { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--scr-space-2); }
+
+.compact { width: auto; padding-inline: 16px; }
+
+/* Wizard. */
+.wizard header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--scr-space-2) 0;
+  background: var(--scr-bg);
+}
+
+.wizard section { padding: var(--scr-space-5) 0 96px; }
+
+.choices, .chips { display: grid; gap: var(--scr-space-2); margin-top: var(--scr-space-6); }
+
+.choice {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: var(--scr-space-4);
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-lg);
+  background: var(--scr-panel-bg);
+  color: var(--scr-text-primary);
+  text-align: left;
+}
+
+.choice:hover { border-color: var(--scr-border-strong); background: var(--scr-panel-hover); }
+.choice small { color: var(--scr-text-secondary); }
+
+.selected {
+  border-color: var(--scr-accent) !important;
+  background: var(--scr-violet-soft) !important;
+  box-shadow: 0 0 0 1px var(--scr-violet-strong);
+}
+
+.chips { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+.chips button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-pill);
+  background: transparent;
+  color: var(--scr-text-secondary);
+  font-size: var(--scr-type-small);
+}
+
+.chips button:hover { border-color: var(--scr-border-strong); color: var(--scr-text-primary); }
+
+.preview, .privacy, .review {
+  margin: var(--scr-space-3) 0;
+  padding: var(--scr-space-4);
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-lg);
+  background: var(--scr-panel-inset);
+  line-height: var(--scr-leading-relaxed);
+}
+
+.wizard footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 5;
+  width: min(100%, 780px);
+  padding: var(--scr-space-3) clamp(16px, 3vw, 32px) calc(var(--scr-space-3) + var(--scr-safe-bottom));
+  background: linear-gradient(transparent, var(--scr-bg) 30%);
+  transform: translateX(-50%);
+}
+
+dl { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: var(--scr-space-2); margin-top: var(--scr-space-5); }
+dt { color: var(--scr-text-muted); font-size: var(--scr-type-small); }
+dd { margin: 0; font-weight: var(--scr-weight-semibold); }
+
+/* Disclosure surfaces. */
+details { padding: var(--scr-space-4); }
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scr-space-3);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: var(--scr-weight-semibold);
+}
+
+summary > span:first-child { display: grid; gap: 2px; }
+summary small { color: var(--scr-text-secondary); font-weight: var(--scr-weight-regular); }
+
+.section-fields { display: grid; gap: var(--scr-space-4); padding-top: var(--scr-space-4); }
+
+/* Hero / empty / fab. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 200px;
+  margin-bottom: var(--scr-space-6);
+  padding: var(--scr-space-6);
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-xl);
+  color: var(--scr-brand-paper);
+}
+
+.hero h1 { margin: 4px 0; }
+
+.empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--scr-space-3);
+  max-width: 460px;
+  min-height: 60dvh;
+  margin: auto;
+  text-align: center;
+}
+
+.create-orb {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  margin: var(--scr-space-5);
+  border: 1px solid var(--scr-violet-strong);
+  border-radius: var(--scr-radius-xl);
+  background: var(--scr-violet-soft);
+  color: var(--scr-accent-contrast);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + var(--scr-safe-bottom) + var(--scr-shell-nav-offset, 0px));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: var(--scr-radius-xl);
+  background: var(--scr-accent);
+  color: var(--scr-text-on-accent);
+  font-size: 2rem;
+  box-shadow: 0 10px 30px -8px var(--scr-violet-glow), var(--scr-shadow-md);
+}
+
+/* Profile / tabs. */
+.profile-tabs { display: flex; gap: var(--scr-space-2); overflow-x: auto; margin-bottom: var(--scr-space-4); scrollbar-width: none; }
+.profile-tabs::-webkit-scrollbar { display: none; }
+
+.profile-tabs button {
+  flex: none;
+  min-height: 38px;
+  padding: 8px 15px;
+  border: 1px solid var(--scr-border-subtle);
+  border-radius: var(--scr-radius-pill);
+  background: transparent;
+  color: var(--scr-text-secondary);
+  font-size: var(--scr-type-small);
+  font-weight: var(--scr-weight-medium);
+}
+
+.profile-tabs button:hover { border-color: var(--scr-border-strong); color: var(--scr-text-primary); }
+.profile-sections { display: grid; gap: var(--scr-space-3); margin-bottom: var(--scr-space-5); }
+.basic-profile { margin: 0 0 var(--scr-space-3); }
+.save-state { color: var(--scr-success); font-size: var(--scr-type-micro); }
+
+.character-heading { display: flex; align-items: center; gap: var(--scr-space-4); margin-bottom: var(--scr-space-6); }
+
+.search-label { margin: var(--scr-space-6) 0; }
+
+/* Auth surfaces get their own composition; see auth pages. */
+.auth-shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 7dvh, 64px);
+  width: 100%;
+  max-width: 1280px;
+  min-height: 100%;
+  margin: auto;
+  padding:
+    calc(var(--scr-space-6) + var(--scr-safe-top))
+    clamp(20px, 5vw, 64px)
+    calc(var(--scr-space-8) + var(--scr-safe-bottom));
+  overflow: hidden;
+}
+
+.auth-shell::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: url('/assets/scriptoria/scriptoria-welcome-hero-v1.webp') center 38% / cover no-repeat;
+  opacity: .66;
+  pointer-events: none;
+}
+
+.auth-shell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--scr-bg) 96%, transparent) 0%, color-mix(in srgb, var(--scr-bg) 90%, transparent) 35%, transparent 100%),
+    linear-gradient(0deg, var(--scr-bg), transparent 80%);
+  pointer-events: none;
+}
+
+/*
+ * Autenticación = continuación de la landing.
+ *
+ * El apartado de auth es lo primero que una persona anónima ve después del
+ * splash, y la landing es nocturna-violeta de partida (splash/welcome). Sin
+ * embargo los tokens del theme activo se resuelven en :root, así que un
+ * visitante aún sin preferencias guardadas veía aquí la paleta cálida del
+ * theme `dark` (cobre #b85c34) y la continuidad se rompía.
+ *
+ * La solución sigue siendo COLOR puro y sin condicionales: se anclan al
+ * ion-content de cada página de auth los valores del bloque
+ * `html[data-theme='violet']` — ya existente en tokens.scss, no se inventa
+ * ningún color — y se replican tal cual las fórmulas de alias/focus que
+ * custom properties declaradas en :root calculan una sola vez (no se
+ * recalculan al heredar). El pin vive solo en este subtree, así que ninguna
+ * otra pantalla cambia.
+ */
+ion-content:has(.auth-shell) {
+  color-scheme: dark;
+
+  /* Superficies nocturnas (= bloque violeta) */
+  --scr-bg: #0d0a17;
+  --scr-panel-bg: #171128;
+  --scr-panel-hover: #1e1634;
+  --scr-panel-inset: #110c1e;
+
+  /* Bordes violeta sutiles (= bloque violeta) */
+  --scr-border-subtle: rgba(185, 167, 255, .11);
+  --scr-border-strong: rgba(185, 167, 255, .24);
+
+  /* Texto del design oscuro original (= bloque violeta) */
+  --scr-text-primary: #f3efff;
+  --scr-text-secondary: #b0a6cd;
+  --scr-text-muted: #8176a0;
+  --scr-text-on-accent: #ffffff;
+
+  /* Violeta característico (= bloque violeta) */
+  --scr-accent: #8d72ff;
+  --scr-accent-hover: #a48eff;
+  --scr-accent-quiet: #b9a7ff;
+  --scr-accent-contrast: #d4c9ff;
+  --scr-violet-soft: rgba(141, 114, 255, .17);
+
+  /* Estados de formulario (error/éxito) (= bloque violeta) */
+  --scr-success: #4ccb92;
+  --scr-success-soft: rgba(76, 203, 146, .15);
+  --scr-danger: #f0637c;
+  --scr-danger-soft: rgba(240, 99, 124, .15);
+
+  /* Ionic + alias/fórmulas que solo se calculan en :root:
+     se re-declaran con la misma fórmula para que se evaluén aquí con los
+     tokens anclados de arriba, no con los del theme activo. */
+  --ion-background-color: var(--scr-bg);
+  --ion-text-color: var(--scr-text-primary);
+  --background: var(--scr-bg);
+  --color: var(--scr-text-primary);
+  --scr-app-bg: var(--scr-bg);
+  --scr-primary: var(--scr-accent);
+  --scr-primary-dark: var(--scr-accent-quiet);
+  --scr-muted: var(--scr-text-secondary);
+  --scr-border: var(--scr-border-subtle);
+  --scr-border-soft: var(--scr-border-subtle);
+  --scr-panel-soft: var(--scr-panel-hover);
+  --scr-surface-subtle: color-mix(in srgb, var(--scr-panel-bg) 55%, transparent);
+  --scr-surface-raised: color-mix(in srgb, var(--scr-panel-bg) 94%, var(--scr-text-primary));
+  --scr-surface-selected: color-mix(in srgb, var(--scr-accent) 9%, var(--scr-panel-bg));
+  --scr-edge-light: color-mix(in srgb, var(--scr-text-primary) 14%, transparent);
+  --scr-inset-rule: inset 0 1px var(--scr-edge-light);
+  --scr-focus-ring: color-mix(in srgb, var(--scr-accent) 88%, white 12%);
+  --scr-focus-halo: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+}
+
+.auth-shell section {
+  width: 100%;
+  max-width: 452px;
+  margin: 0 auto 0 0;
+  padding: 24px 0;
+  border: 0;
+  border-top: 2px solid var(--scr-accent-quiet);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-navigation {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scr-space-4);
+  margin: 0;
+}
+
+.center { display: grid; place-content: center; gap: var(--scr-space-4); min-height: 70dvh; text-align: center; }
+.splash { min-height: 100%; }
+.splash h1 { font-size: 2.25rem; }
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--scr-violet-strong);
+  border-radius: var(--scr-radius-xl);
+  background: var(--scr-violet-soft);
+  color: var(--scr-accent-contrast);
+  font: 600 2.4rem var(--scr-font-display);
+}
+
+.logo.small { width: 34px; height: 34px; border-radius: var(--scr-radius-sm); font-size: 1.2rem; }
+
+/* ── Responsive + motion ──────────────────────────────────────────── */
+
+@media (max-width: 840px) {
+  .auth-shell { max-width: 620px; gap: var(--scr-space-8); }
+  .auth-shell::before { inset: 0; opacity: .36; }
+  .auth-shell::after { background: linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 74%, transparent), var(--scr-bg) 62%); }
+  .auth-shell section { margin-inline: auto; }
+}
+
+@media (max-width: 380px) {
+  .page, .wizard, .auth-shell { padding-inline: max(14px, var(--scr-safe-right)) max(14px, var(--scr-safe-left)); }
+  .scr-page { padding-inline: max(14px, var(--scr-safe-right)) max(14px, var(--scr-safe-left)); }
+  .chips { grid-template-columns: 1fr; }
+  .module-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Compact console layout ────────────────────────────────────────
+   This is intentionally structural, rather than a second visual theme. It
+   gives long routes the same useful density as the rebuilt dashboard pages
+   while letting each domain keep its own primary surface and controls. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .scr-page,
+  .page,
+  .wizard {
+    --scr-grid-min: 210px;
+    padding-top: var(--scr-space-5);
+    padding-bottom: calc(var(--scr-space-10) + var(--scr-safe-bottom));
+  }
+
+  .scr-stack:not(.is-tight) { gap: var(--scr-space-5); }
+  .scr-grid { gap: var(--scr-space-3); }
+}
+
+@media (max-width: 767px) {
+  .scr-page,
+  .page,
+  .wizard {
+    --scr-grid-min: 156px;
+    padding-top: var(--scr-space-4);
+    padding-bottom: calc(var(--scr-space-9) + var(--scr-safe-bottom));
+  }
+
+  .scr-page > header,
+  .page > header,
+  .wizard > header {
+    gap: var(--scr-space-2);
+    margin-bottom: var(--scr-space-4);
+  }
+
+  .scr-stack:not(.is-tight) { gap: var(--scr-space-4); }
+  .scr-grid,
+  .project-list { gap: var(--scr-space-3); }
+
+  /* Repeated surfaces become compact modules, not mini billboards. Domain
+     components keep their explicit dimensions where a canvas or media needs
+     a larger frame. */
+  .project-card,
+  .entity-card,
+  .module-grid article,
+  .module-card-link,
+  .quick-create,
+  details {
+    border-radius: var(--scr-radius-md);
+  }
+}
+
+/* Motion is implemented in theme/motion.scss so component utilities, native
+   page transitions and both reduced-motion preferences share one contract. */
+
+/* Additive editorial illustration for quiet narrative workspaces. These only
+   render inside their existing empty states; user media and prior assets stay
+   untouched. */
+.ideas-page .empty.compact-empty,
+.plot-page .empty.compact-empty,
+.timeline-page .empty.compact-empty,
+.manga-page .empty,
+.connections-page .empty.compact-empty {
+  display: grid;
+  place-content: center;
+  min-height: clamp(280px, 42vw, 390px);
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid color-mix(in srgb, var(--scr-accent) 26%, var(--scr-border));
+  border-radius: var(--scr-radius-xl);
+  background-color: var(--scr-panel-bg, var(--scr-surface));
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--scr-shadow-soft);
+  text-align: center;
+}
+
+.ideas-page .empty.compact-empty {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 28%, transparent), var(--scr-bg) 92%),
+    url('/assets/scriptoria/ideas-spark-v1.jpg');
+}
+
+.plot-page .empty.compact-empty {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 22%, transparent), var(--scr-bg) 92%),
+    url('/assets/scriptoria/plot-weave-v1.jpg');
+}
+
+.timeline-page .empty.compact-empty {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 24%, transparent), var(--scr-bg) 92%),
+    url('/assets/scriptoria/timeline-chronicle-v1.jpg');
+}
+
+.manga-page .empty {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 20%, transparent), var(--scr-bg) 93%),
+    url('/assets/scriptoria/manga-studio-v1.jpg');
+}
+
+.connections-page .empty.compact-empty {
+  background-image:
+    linear-gradient(180deg, color-mix(in srgb, var(--scr-bg) 30%, transparent), var(--scr-bg) 92%),
+    url('/assets/scriptoria/connections-observatory-v1.jpg');
+}
+
+.ideas-page .empty h2,
+.plot-page .empty h2,
+.timeline-page .empty h2,
+.manga-page .empty h2,
+.connections-page .empty h2 {
+  max-width: 28rem;
+  margin: 0 auto 8px;
+  color: var(--scr-text-primary);
+  font-family: var(--scr-font-display);
+}
+
+.ideas-page .empty .muted,
+.plot-page .empty .muted,
+.timeline-page .empty .muted,
+.manga-page .empty .muted,
+.connections-page .empty .muted {
+  max-width: 32rem;
+  margin: 0 auto;
+  color: var(--scr-text-secondary);
+}
+
+@media (max-width: 520px) {
+  .ideas-page .empty.compact-empty,
+  .plot-page .empty.compact-empty,
+  .timeline-page .empty.compact-empty,
+  .manga-page .empty,
+  .connections-page .empty.compact-empty {
+    min-height: 250px;
+    padding: 22px 18px;
+    background-position: center;
+  }
+}
+
+/* A quiet route to support, placed inside the creator profile rather than in
+   the writing flow. */
+.gm-shell .supporter-invite {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 17px;
+  border: 1px solid color-mix(in srgb, var(--scr-gold) 38%, var(--scr-border));
+  border-radius: var(--scr-radius-xl);
+  color: var(--gm-text, var(--scr-text-primary));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--scr-gold) 10%, var(--gm-panel, var(--scr-surface))), var(--gm-panel, var(--scr-surface)));
+  text-decoration: none;
+}
+
+.gm-shell .supporter-invite > span:first-child {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: var(--scr-radius-md);
+  color: var(--scr-gold);
+  background: color-mix(in srgb, var(--scr-gold) 16%, transparent);
+}
+
+.gm-shell .supporter-invite > span:nth-child(2) { display: grid; gap: 3px; }
+.gm-shell .supporter-invite small { color: var(--gm-muted, var(--scr-muted)); font-size: .76rem; }
+.gm-shell .supporter-invite > app-icon { color: var(--scr-gold); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   PRIVACY MODE  (html[data-privacy='on'])
+
+   A visual discretion layer, never security. Anything that would reveal
+   what the author is writing — titles, covers, manuscript previews,
+   character names — is blurred until pointed at.
+
+   Implemented in CSS rather than per component on purpose: a component
+   that forgot to check a signal would leak exactly what this mode exists
+   to hide. Opting *in* via `data-private` keeps that decision explicit and
+   greppable.
+   ═══════════════════════════════════════════════════════════════════ */
+
+html[data-privacy='on'] [data-private],
+html[data-privacy='on'] .scr-private {
+  filter: blur(7px);
+  transition: filter var(--scr-duration) var(--scr-ease);
+  user-select: none;
+}
+
+/* Revealed deliberately: hover on desktop, focus for keyboard and touch. */
+html[data-privacy='on'] [data-private]:hover,
+html[data-privacy='on'] [data-private]:focus-within,
+html[data-privacy='on'] .scr-private:hover,
+html[data-privacy='on'] .scr-private:focus-within {
+  filter: none;
+  user-select: auto;
+}
+
+/* Cover art carries recognisable identity even without a title. */
+html[data-privacy='on'] app-project-cover .cover-art,
+html[data-privacy='on'] [data-private-image] {
+  filter: blur(12px) saturate(.5);
+}
+
+html[data-privacy='on'] app-project-cover:hover .cover-art,
+html[data-privacy='on'] [data-private-image]:hover {
+  filter: none;
+}
+
+/* A quiet, permanent reminder that the mode is on — otherwise an author
+   forgets and wonders why the app looks broken. */
+html[data-privacy='on'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  border: 2px solid var(--scr-violet-strong);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-privacy='on'] [data-private],
+  html[data-privacy='on'] .scr-private { transition: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LOADING
+
+   One spinner for the whole app. It lived as nine byte-identical copies
+   across the journey pages, each with its own @keyframes — so a change
+   to the loading feel meant nine edits, and they had already drifted in
+   colour. Defined once here, consumed by class.
+
+   Prefer a skeleton wherever the shape of the incoming content is known:
+   a spinner says "wait", a skeleton says "here is what is coming".
+   ═══════════════════════════════════════════════════════════════════ */
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--scr-border-subtle);
+  border-top-color: var(--scr-accent);
+  border-radius: 50%;
+  animation: scr-spin 650ms linear infinite;
+}
+
+.spinner.is-small { width: 20px; height: 20px; border-width: 2px; }
+
+@keyframes scr-spin { to { transform: rotate(360deg); } }
+
+/* Retained: refresh affordances spin their icon with this name. */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 6. Touch-target floors ───────────────────────────────────────── */
+
+/*
+ * The design system already declares `--scr-touch-target: 44px`, but several
+ * controls were built at 34–42px and never reached it. Measured at 320/360/
+ * 390/414px, the primary action on every auth form rendered 42px tall.
+ *
+ * This block sits at the end of the last global stylesheet on purpose: the
+ * button system above defines `min-height: 42px`, and an override in
+ * theme/responsive.scss would lose the cascade because that file is loaded
+ * first.
+ *
+ * Scoped to `pointer: coarse`, so desktop stays pixel-identical. Written as a
+ * floor, so nothing already larger is shrunk.
+ */
+@media (pointer: coarse) {
+  .scr-button,
+  .primary,
+  .secondary,
+  .ghost-button,
+  .danger-button,
+  .text-button {
+    min-height: var(--scr-touch-target);
+  }
+
+  /* Standalone navigation links. Inline links inside a sentence are left
+     alone: WCAG 2.5.8 exempts them, and padding them breaks the text flow. */
+  .auth-navigation a,
+  .back-link,
+  .auth-alt-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--scr-touch-target);
+  }
+
+  /* The manuscript format bar — a missed tap here interrupts writing. */
+  app-structured-editor .toolbar button {
+    min-height: var(--scr-touch-target);
+  }
+
+  /* A bare checkbox renders ~18px. Grow the control, not the row, so the
+     label keeps its position. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+}
+/* Mascot nickname field: compact, readable and keyboard friendly on mobile. */
+.nickname-field { display: grid; gap: 4px; margin-top: 8px; }
+.nickname-field span { color: var(--scr-text-secondary); font-size: var(--scr-type-nano); }
+.nickname-field input {
+  width: 100%; min-height: 34px; padding: 0 9px;
+  border: 1px solid var(--scr-border); border-radius: 9px;
+  background: var(--scr-bg-sunken); color: var(--ion-text-color);
+  font: inherit; font-size: var(--scr-type-micro);
+}
+
+@import './theme/accessibility.scss';
+@import './theme/finish.scss';

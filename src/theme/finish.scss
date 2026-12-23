@@ -1,0 +1,193 @@
+/*
+ * Acabado visual de Scriptoria.
+ *
+ * No inventa un mundo nuevo: sube al máximo lo que el sistema ya tenía —el
+ * cobre, la serif editorial, la atmósfera cálida— para que las pantallas se
+ * sientan de una pieza y con profundidad. Todo sale de tokens, así que los
+ * temas de recompensa heredan el acabado con su propia paleta.
+ *
+ * Se importa el último en global.scss: solo redefine tokens y pule las
+ * superficies compartidas; los componentes conservan su geometría.
+ */
+
+:root {
+  /* Esquinas más amables. 6–8 px leía como formulario de oficina; 10–20 px
+     acompaña a la serif y a las ilustraciones sin volverse infantil. */
+  --scr-radius-md: 10px;
+  --scr-radius-lg: 14px;
+  --scr-radius-xl: 20px;
+
+  /* Atmósfera: el resplandor cobre gana presencia y aparece un contracanto
+     frío abajo, como una lámpara de escritorio sobre papel oscuro. */
+  --scr-atmosphere-glow: color-mix(in srgb, var(--scr-accent) 24%, transparent);
+  --scr-atmosphere-glow-secondary: color-mix(in srgb, var(--scr-lavender) 13%, transparent);
+
+  /* Brillo de superficie: luz que entra en diagonal desde arriba. */
+  --scr-surface-sheen: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--scr-text-primary) 6.5%, transparent),
+    transparent 44%
+  );
+  --scr-edge-light: color-mix(in srgb, var(--scr-text-primary) 11%, transparent);
+
+  /* Tres alturas. Cada una lleva borde de luz arriba y una sombra con
+     desplazamiento real; nunca un halo plano alrededor. */
+  --scr-elevation-1:
+    inset 0 1px 0 var(--scr-edge-light),
+    0 1px 2px rgb(0 0 0 / .22),
+    0 10px 28px -18px rgb(0 0 0 / .6);
+  --scr-elevation-2:
+    inset 0 1px 0 var(--scr-edge-light),
+    0 2px 4px rgb(0 0 0 / .22),
+    0 22px 48px -26px rgb(0 0 0 / .72);
+  --scr-elevation-3:
+    inset 0 1px 0 var(--scr-edge-light),
+    0 4px 10px rgb(0 0 0 / .26),
+    0 36px 80px -32px rgb(0 0 0 / .8);
+
+  /* El cobre como material: más claro arriba, más hondo abajo. */
+  --scr-accent-fill: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--scr-accent-hover) 88%, white 12%) 0%,
+    var(--scr-accent) 58%,
+    color-mix(in srgb, var(--scr-accent) 82%, black 18%) 100%
+  );
+  --scr-accent-glow: 0 12px 26px -14px color-mix(in srgb, var(--scr-accent) 78%, transparent);
+  --scr-accent-glow-strong: 0 16px 34px -14px color-mix(in srgb, var(--scr-accent) 92%, transparent);
+
+  /* Escala editorial: los títulos de página hablan con la serif a plena voz. */
+  --scr-type-display: clamp(2.05rem, 1.55rem + 1.5vw, 2.7rem);
+  --scr-type-display-lg: clamp(2.5rem, 1.8rem + 2.2vw, 3.4rem);
+  --scr-type-title: 1.5rem;
+  --scr-tracking-display: -.018em;
+  --scr-tracking-eyebrow: .09em;
+}
+
+/* ── Paleta «tinta y lámpara» (tema oscuro por defecto) ──────────────
+ *
+ * Los neutros originales tenían un tinte gris verdoso frío que discutía con
+ * el cobre. Aquí pasan a una tinta cálida y profunda, como papel oscuro bajo
+ * una lámpara: el cobre deja de ser una mancha y pasa a ser la luz de la sala.
+ * Solo aplica sin tema de recompensa equipado; los temas conservan su paleta.
+ * Contraste medido sobre panel: texto 13.9:1, secundario 8.9:1, atenuado 6.3:1.
+ */
+html[data-theme='dark']:not([data-reward-theme]) {
+  --scr-bg: #141110;
+  --scr-bg-elevated: #1b1715;
+  --scr-bg-sunken: #0f0d0c;
+  --scr-panel-bg: #1f1a17;
+  --scr-panel-hover: #29221e;
+  --scr-panel-strong: #342b26;
+  --scr-panel-inset: #181412;
+
+  --scr-border-subtle: rgba(240, 222, 200, .11);
+  --scr-border-strong: rgba(240, 222, 200, .22);
+  --scr-divider: rgba(240, 222, 200, .09);
+
+  --scr-text-primary: #efe6da;
+  --scr-text-secondary: #c4b8aa;
+  --scr-text-muted: #a89a8d;
+
+  --scr-sidebar-bg: #171311;
+  --scr-topbar-bg: rgba(23, 19, 17, .94);
+  --scr-nav-bg: rgba(23, 19, 17, .97);
+  --scr-page-grain: rgba(255, 236, 214, .028);
+}
+
+/* ── Cabeceras de página ────────────────────────────────────────────── */
+
+/* Rótulo con una línea de cobre delante: marca la sección sin otra caja. */
+:is(.eyebrow, .scr-eyebrow) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--scr-accent-quiet);
+}
+
+/* Un rótulo de párrafo sigue siendo bloque: inline lo pegaba al enlace «‹ Volver» de al lado. */
+p.eyebrow { display: flex; }
+
+p.eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--scr-accent), transparent);
+}
+
+/* Ritmo: el título respira respecto al rótulo y a su descripción. */
+:is(.eyebrow, .scr-eyebrow) + :is(h1, h2) { margin-top: 6px; }
+h1 + :is(p, .intro, .muted) { margin-top: 10px; }
+
+/* ── Campos ─────────────────────────────────────────────────────────── */
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+textarea,
+select {
+  border-radius: var(--scr-radius-md);
+  background-color: var(--scr-panel-inset);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .28);
+}
+
+:is(input, textarea, select):hover:not(:focus):not(:disabled) {
+  border-color: color-mix(in srgb, var(--scr-text-primary) 26%, transparent);
+}
+
+:is(input, textarea, select):focus {
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / .28),
+    0 0 0 3px color-mix(in srgb, var(--scr-accent) 26%, transparent),
+    0 6px 20px -10px color-mix(in srgb, var(--scr-accent) 60%, transparent);
+}
+
+
+/* ── Selección y barras de desplazamiento ───────────────────────────── */
+
+::selection {
+  background: color-mix(in srgb, var(--scr-accent) 42%, transparent);
+  color: var(--scr-text-primary);
+}
+
+* {
+  scrollbar-color: color-mix(in srgb, var(--scr-text-primary) 18%, transparent) transparent;
+}
+
+/* ── Superficies ───────────────────────────────────────────────────── */
+
+.scr-panel {
+  border-color: color-mix(in srgb, var(--scr-border-subtle) 90%, transparent);
+  box-shadow: var(--scr-elevation-1);
+}
+
+/* ── Botones ───────────────────────────────────────────────────────── */
+
+.scr-button.is-primary,
+.primary {
+  background: var(--scr-accent-fill);
+  border-color: color-mix(in srgb, var(--scr-accent) 70%, black);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .22),
+    inset 0 -1px 0 rgb(0 0 0 / .18),
+    var(--scr-accent-glow);
+  text-shadow: 0 1px 0 rgb(0 0 0 / .18);
+  transition:
+    transform var(--scr-duration-fast) var(--scr-ease),
+    box-shadow var(--scr-duration) var(--scr-ease-out),
+    filter var(--scr-duration-fast) var(--scr-ease);
+}
+
+.scr-button.is-primary:hover:not(:disabled),
+.primary:hover:not(:disabled) {
+  background: var(--scr-accent-fill);
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .26),
+    inset 0 -1px 0 rgb(0 0 0 / .18),
+    var(--scr-accent-glow-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scr-button.is-primary:hover:not(:disabled),
+  .primary:hover:not(:disabled) { transform: none; }
+}

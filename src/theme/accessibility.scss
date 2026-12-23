@@ -1,0 +1,59 @@
+/* Shared accessibility contract; manuscript text and user-selected fonts are
+   never rewritten. Component-specific geometry still owns each layout. */
+.scr-skip-link {
+  position: fixed; inset: max(8px, env(safe-area-inset-top)) auto auto 12px;
+  z-index: 10000; transform: translateY(-200%); padding: 12px 18px;
+  color: var(--scr-text-primary); background: var(--scr-panel-bg);
+  border: 2px solid var(--scr-focus-ring); border-radius: 8px;
+}
+.scr-skip-link:focus { transform: none; }
+:is(button,a[href],input,textarea,select,summary,[tabindex],[contenteditable='true']):focus-visible {
+  outline: 3px solid var(--scr-focus-ring) !important; outline-offset: 3px;
+}
+/* Ionic y el skip link mueven el foco a encabezados y contenedores con
+   tabindex=-1 para que el lector de pantalla anuncie la vista nueva. No son
+   controles: dibujarles el anillo enmarcaba el título de cada pantalla. */
+:is(h1,h2,h3,h4,main,section,article,div)[tabindex='-1']:focus-visible { outline: none !important; }
+:is(input,textarea,select):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']) {
+  font-size: max(1em, 1rem); line-height: 1.5;
+}
+:is(input,textarea,select):not([type='checkbox']):not([type='radio']):not([type='range']):not([aria-invalid='true']):not(.ng-invalid.ng-touched) {
+  border-color: var(--scr-control-border, var(--scr-focus-ring)) !important;
+}
+:is(button,[role='button'],[role='tab']) { scroll-margin-block: 5rem; }
+:is(input,textarea,select,[contenteditable='true']) { scroll-margin-block: 6rem; }
+/* Solo los enlaces de texto dentro de una frase. Una fila o tarjeta enlazada
+   (que siempre lleva clase propia) no subraya su título, metadatos y etiquetas. */
+:is(p,li,.privacy) a[href]:not([class]) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+button:disabled { opacity: .85; }
+@media (pointer: coarse) {
+  :is(button,[role='button'],[role='tab'],summary,.scr-button,.nav-link,.bottom-tab) {
+    min-height: 48px !important; min-width: 48px;
+  }
+  label:has(> input[type='checkbox']),label:has(> input[type='radio']) {
+    min-height: 48px; align-content: center;
+  }
+  :is(.toolbar,.settings-tabs,.chip-row) { gap: 6px !important; }
+}
+[aria-modal='true'],dialog[open] {
+  max-height: calc(100dvh - var(--scr-keyboard-inset, 0px) - env(safe-area-inset-top));
+  overflow-y: auto; overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+/* Keep formatting usable without requiring hover or perfect eyesight. */
+.writer-mode app-structured-editor .toolbar { opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after {
+    animation-duration: .001ms !important; animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+    transition-delay: 0ms !important; scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*),::view-transition-new(*) { animation: none !important; }
+}
+html[data-reduce-motion='true'] { scroll-behavior: auto !important; }
+html[data-reduce-motion='true']::view-transition-old(*),
+html[data-reduce-motion='true']::view-transition-new(*) { animation: none !important; }
+@media (forced-colors: active) {
+  :is(button,input,textarea,select,[role='tab']) { border: 1px solid ButtonText !important; }
+  :is(button,a,input,textarea,select,summary,[tabindex]):focus-visible { outline-color: Highlight !important; }
+}

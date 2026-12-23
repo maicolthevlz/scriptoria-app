@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "writers": [
+    {
+      "key": "the_creator",
+      "src": "/assets/scriptoria/writers/the_creator.png"
+    },
+    {
+      "key": "the_last_writer",
+      "src": "/assets/scriptoria/writers/the_last_writer.png"
+    },
+    {
+      "key": "world_builder",
+      "src": "/assets/scriptoria/writers/world_builder.png"
+    },
+    {
+      "key": "legendary_mangaka",
+      "src": "/assets/scriptoria/writers/legendary_mangaka.png"
+    },
+    {
+      "key": "king_of_fantasy",
+      "src": "/assets/scriptoria/writers/king_of_fantasy.png"
+    },
+    {
+      "key": "master_of_horror",
+      "src": "/assets/scriptoria/writers/master_of_horror.png"
+    },
+    {
+      "key": "god_of_stories",
+      "src": "/assets/scriptoria/writers/god_of_stories.png"
+    },
+    {
+      "key": "novice_writer",
+      "src": "/assets/scriptoria/writers/novice_writer.png"
+    },
+    {
+      "key": "character_master",
+      "src": "/assets/scriptoria/writers/character_master.png"
+    },
+    {
+      "key": "lore_keeper",
+      "src": "/assets/scriptoria/writers/lore_keeper.png"
+    },
+    {
+      "key": "streak_warrior",
+      "src": "/assets/scriptoria/writers/streak_warrior.png"
+    },
+    {
+      "key": "project_completer",
+      "src": "/assets/scriptoria/writers/project_completer.png"
+    },
+    {
+      "key": "writer_legendary",
+      "src": "/assets/scriptoria/writers/writer_legendary.png"
+    },
+    {
+      "key": "writer_focus_void",
+      "src": "/assets/scriptoria/writers/writer_focus_void.png"
+    },
+    {
+      "key": "writer_typewriter_lavender",
+      "src": "/assets/scriptoria/writers/writer_typewriter_lavender.png"
+    },
+    {
+      "key": "writer_first_draft_ember",
+      "src": "/assets/scriptoria/writers/writer_first_draft_ember.png"
+    },
+    {
+      "key": "writer_minimal_void",
+      "src": "/assets/scriptoria/writers/writer_minimal_void.png"
+    },
+    {
+      "key": "writer_ocean_drift",
+      "src": "/assets/scriptoria/writers/writer_ocean_drift.png"
+    },
+    {
+      "key": "writer_ember_glow",
+      "src": "/assets/scriptoria/writers/writer_ember_glow.png"
+    },
+    {
+      "key": "writer_pergamino_ancho",
+      "src": "/assets/scriptoria/writers/writer_pergamino_ancho.png"
+    },
+    {
+      "key": "writer_columna_estrecha",
+      "src": "/assets/scriptoria/writers/writer_columna_estrecha.png"
+    },
+    {
+      "key": "writer_noche_cerrada",
+      "src": "/assets/scriptoria/writers/writer_noche_cerrada.png"
+    },
+    {
+      "key": "writer_papel_crudo",
+      "src": "/assets/scriptoria/writers/writer_papel_crudo.png"
+    },
+    {
+      "key": "writer_tinta_azul",
+      "src": "/assets/scriptoria/writers/writer_tinta_azul.png"
+    },
+    {
+      "key": "writer_bosque_bajo",
+      "src": "/assets/scriptoria/writers/writer_bosque_bajo.png"
+    },
+    {
+      "key": "writer_sala_de_lectura",
+      "src": "/assets/scriptoria/writers/writer_sala_de_lectura.png"
+    },
+    {
+      "key": "writer_vidriera",
+      "src": "/assets/scriptoria/writers/writer_vidriera.png"
+    },
+    {
+      "key": "writer_hoja_tecnica",
+      "src": "/assets/scriptoria/writers/writer_hoja_tecnica.png"
+    },
+    {
+      "key": "writer_manuscrito",
+      "src": "/assets/scriptoria/writers/writer_manuscrito.png"
+    },
+    {
+      "key": "writer_neblina",
+      "src": "/assets/scriptoria/writers/writer_neblina.png"
+    },
+    {
+      "key": "writer_brasa_baja",
+      "src": "/assets/scriptoria/writers/writer_brasa_baja.png"
+    },
+    {
+      "key": "writer_marfil",
+      "src": "/assets/scriptoria/writers/writer_marfil.png"
+    },
+    {
+      "key": "writer_cinta_roja",
+      "src": "/assets/scriptoria/writers/writer_cinta_roja.png"
+    },
+    {
+      "key": "writer_observatorio",
+      "src": "/assets/scriptoria/writers/writer_observatorio.png"
+    },
+    {
+      "key": "writer_taller",
+      "src": "/assets/scriptoria/writers/writer_taller.png"
+    },
+    {
+      "key": "writer_ink_scholar",
+      "src": "/assets/scriptoria/writers/writer_ink_scholar.png"
+    },
+    {
+      "key": "writer_quill_guardian",
+      "src": "/assets/scriptoria/writers/writer_quill_guardian.png"
+    },
+    {
+      "key": "writer_moonlit_author",
+      "src": "/assets/scriptoria/writers/writer_moonlit_author.png"
+    },
+    {
+      "key": "writer_story_architect",
+      "src": "/assets/scriptoria/writers/writer_story_architect.png"
+    },
+    {
+      "key": "writer_silver_narrator",
+      "src": "/assets/scriptoria/writers/writer_silver_narrator.png"
+    },
+    {
+      "key": "writer_garden_of_words",
+      "src": "/assets/scriptoria/writers/writer_garden_of_words.png"
+    },
+    {
+      "key": "writer_constellation",
+      "src": "/assets/scriptoria/writers/writer_constellation.png"
+    },
+    {
+      "key": "writer_crimson_revision",
+      "src": "/assets/scriptoria/writers/writer_crimson_revision.png"
+    },
+    {
+      "key": "writer_mint_chronicler",
+      "src": "/assets/scriptoria/writers/writer_mint_chronicler.png"
+    },
+    {
+      "key": "writer_ember_tale",
+      "src": "/assets/scriptoria/writers/writer_ember_tale.png"
+    },
+    {
+      "key": "writer_lavender_dreamer",
+      "src": "/assets/scriptoria/writers/writer_lavender_dreamer.png"
+    },
+    {
+      "key": "writer_compass_of_lore",
+      "src": "/assets/scriptoria/writers/writer_compass_of_lore.png"
+    }
+  ]
+}

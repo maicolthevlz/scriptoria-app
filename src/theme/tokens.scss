@@ -1,0 +1,2823 @@
+/* ═══════════════════════════════════════════════════════════════════
+   SCRIPTORIA — SEMANTIC DESIGN TOKENS
+   Single source of truth for the visual system.
+
+   Rules:
+   - Components consume SEMANTIC tokens (--scr-panel-bg, --scr-text-secondary…).
+   - Components must NOT hardcode brand hex values. Themes swap the
+     semantic layer; component CSS never changes.
+   - Themes are applied via html[data-theme="…"]. The raw brand ramp
+     below is theme-independent identity, everything else is per-theme.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Brand identity ramp (theme independent) ───────────────────── */
+  --scr-brand-violet: #7c5cff;
+  --scr-brand-violet-100: #ece7ff;
+  --scr-brand-violet-200: #d4c9ff;
+  --scr-brand-violet-300: #b9a7ff;
+  --scr-brand-violet-400: #9b84ff;
+  --scr-brand-violet-500: #7c5cff;
+  --scr-brand-violet-600: #6a46f0;
+  --scr-brand-violet-700: #5534d0;
+  --scr-brand-lavender: #89a7ff;
+  --scr-brand-ink: #0e0e13;
+  --scr-brand-paper: #f5f5f7;
+  --scr-brand-gold: #d9a84f;
+  --scr-brand-gold-soft: #f0cd8a;
+
+  /* ══════════════════════════════════════════════════════════════
+     TYPOGRAPHY
+
+     Four roles, and a component may only ever name a role — never a
+     family. That is what lets the writing face become user-selectable
+     later without touching a single component.
+
+       UI         Manrope   — product chrome: nav, forms, cards, stats
+       EDITORIAL  Literata  — the work itself: titles, chapters, reading
+       WRITING    Literata  — the manuscript surface; swappable per user
+       BRAND      Cinzel    — the wordmark alone, so Scriptoria stays
+                              instantly recognisable after the change
+       MONO       system    — timers, counts, technical values
+
+     Manrope reads as modern and premium without being neutral to the
+     point of anonymity; Literata is a screen-reading face, warm and
+     sturdy, which keeps long sessions comfortable and keeps the app
+     from looking like a newspaper — that would take a Didone or a
+     Times, which is exactly what we avoided.
+     ══════════════════════════════════════════════════════════════ */
+
+  --scr-font-ui: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --scr-font-editorial: 'Literata Variable', 'Literata', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --scr-font-writing: var(--scr-writing-face, var(--scr-font-editorial));
+  --scr-font-brand: 'Cinzel', 'Iowan Old Style', Georgia, serif;
+  --scr-font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+
+  /* ── Type scale ────────────────────────────────────────────────
+     Every step is rem so the reader's text-size preference actually
+     moves the whole interface. A px value here silently opts that
+     surface out of the setting. */
+  --scr-type-display-lg: 2.5rem;
+  --scr-type-display: 2rem;
+  --scr-type-title: 1.4rem;
+  /* Los cuatro escalones de abajo se subieron tras medir la portada en un
+     teléfono: 69 elementos por debajo de 12px, 48 de ellos a 11.1px. La escala
+     estaba afinada para un root de 16px en escritorio, y con `textSize:
+     compact` (15px) el fondo de la escala se hundía por debajo de lo legible.
+
+     Se sube la escala en lugar de meter px, porque el px de aquí abajo saca a
+     esa superficie de la preferencia de tamaño de texto — que es justo lo que
+     el comentario de arriba pide evitar. Con estos valores, el escalón más
+     pequeño sigue por encima de 10.5px incluso en compacto. */
+  --scr-type-heading: 1.06rem;
+  --scr-type-body: .94rem;
+  --scr-type-small: .88rem;
+  --scr-type-micro: .8rem;
+  --scr-type-eyebrow: .75rem;
+  /* Solo para cifras y distintivos densos; nunca para prosa. `.reward-copy p`
+     lo usaba para la descripción de cada recompensa, que es prosa. */
+  --scr-type-nano: .7rem;
+
+  /* ── Cristal ───────────────────────────────────────────────────
+     `backdrop-filter` obliga a leer el fondo, desenfocarlo y recomponer en
+     CADA frame mientras se hace scroll. Eran 43 reglas cableadas en 30
+     ficheros, sin forma de apagarlas donde duelen.
+
+     Sobre el coste: en el emulador, con A/B emparejado de 8 rondas, quitarlo
+     gana 5 veces de 8 con una mediana de 1.8 ms/frame. Es un efecto pequeño y
+     NO separable del ruido en esta máquina — no se puede afirmar una cifra.
+     El emulador corre sobre una GPU de escritorio; el mecanismo (recomposición
+     limitada por relleno) pesa bastante más en un Mali de gama baja, pero eso
+     está sin medir en el dispositivo real.
+
+     Lo que sí es seguro es el otro lado de la balanza: las superficies que lo
+     usan están al 86–97 % de opacidad, así que el desenfoque no se aprecia.
+     Coste visual nulo a cambio de trabajo de GPU que se ahorra. Se apaga en
+     punteros gruesos y se conserva en escritorio, donde sobra potencia. */
+  --scr-glass-blur: blur(18px);
+  --scr-glass-blur-soft: blur(12px);
+
+  /* ── Weights ───────────────────────────────────────────────────
+     Named, not numeric, so the variable axis can be retuned in one
+     place if Manrope's 600 ever reads too heavy against Literata. */
+  --scr-weight-regular: 400;
+  --scr-weight-medium: 500;
+  --scr-weight-semibold: 600;
+  --scr-weight-bold: 700;
+
+  /* ── Line heights ──────────────────────────────────────────────  */
+  --scr-leading-tight: 1.15;
+  --scr-leading-snug: 1.35;
+  --scr-leading-normal: 1.5;
+  --scr-leading-relaxed: 1.65;
+  --scr-leading-reading: 1.78;
+
+  /* ── Tracking ──────────────────────────────────────────────────
+     Manrope runs tight by default and needs air at small sizes;
+     Literata needs the opposite at display sizes. */
+  --scr-tracking-eyebrow: 0;
+  --scr-tracking-micro: 0;
+  --scr-tracking-display: 0;
+  --scr-tracking-tight: 0;
+
+  /* ── Legacy aliases ────────────────────────────────────────────
+     Pre-existing rules still name these. They resolve to the roles
+     above so nothing renders in the old faces. Do not add usages. */
+  --scr-font-display: var(--scr-font-editorial);
+  --scr-font-body: var(--scr-font-ui);
+  --scr-font-reading: var(--scr-font-writing);
+
+  /* ── Spacing rhythm (4px base) ─────────────────────────────────── */
+  --scr-space-1: 4px;
+  --scr-space-2: 8px;
+  --scr-space-3: 12px;
+  --scr-space-4: 16px;
+  --scr-space-5: 20px;
+  --scr-space-6: 24px;
+  --scr-space-8: 32px;
+  --scr-space-10: 40px;
+  --scr-space-12: 48px;
+
+  /* ── Radii — restrained, 8–14px per reference ──────────────────── */
+  --scr-radius-xs: 3px;
+  --scr-radius-sm: 4px;
+  --scr-radius-md: 6px;
+  --scr-radius-lg: 8px;
+  --scr-radius-xl: 8px;
+  --scr-radius-pill: 999px;
+
+  /* Material roles inherit the equipped theme, including its contrast. */
+  --scr-surface-subtle: color-mix(in srgb, var(--scr-panel-bg) 55%, transparent);
+  --scr-surface-raised: color-mix(in srgb, var(--scr-panel-bg) 94%, var(--scr-text-primary));
+  --scr-surface-floating: var(--scr-panel-strong);
+  --scr-surface-selected: color-mix(in srgb, var(--scr-accent) 9%, var(--scr-panel-bg));
+  --scr-edge-light: color-mix(in srgb, var(--scr-text-primary) 14%, transparent);
+  --scr-contact-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 8px 24px -16px rgb(0 0 0 / .4);
+  --scr-inset-rule: inset 0 1px var(--scr-edge-light);
+
+  /* ── Layout ────────────────────────────────────────────────────── */
+  --scr-sidebar-width: 236px;
+  --scr-rail-width: 320px;
+  --scr-content-max: 1180px;
+  --scr-reading-width: 720px;
+  --scr-cover-height: 168px;
+  --scr-bottom-nav-height: 60px;
+  --scr-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --scr-safe-top: env(safe-area-inset-top, 0px);
+
+  /* ── Motion ────────────────────────────────────────────────────────
+     Scriptoria's movement language. Short, weighted and editorial: things
+     settle like paper, they never bounce like a toy.
+
+       · ease      — the default settle, slightly back-loaded
+       · ease-out  — for things entering; decelerates into place
+       · ease-in   — for things leaving; gets out of the way quickly
+       · ease-seal — the one expressive curve, a hair of overshoot, reserved
+                     for earned moments (level up, achievement, equip)
+
+     Distances are tokens too, so every surface rises by the same amount. */
+  --scr-ease-linear: linear;
+  --scr-ease-standard: cubic-bezier(.32, .72, 0, 1);
+  --scr-ease-enter: cubic-bezier(.16, 1, .3, 1);
+  --scr-ease-exit: cubic-bezier(.5, 0, .75, 0);
+  --scr-ease-emphasized: cubic-bezier(.2, .8, .2, 1);
+  --scr-ease-seal: cubic-bezier(.34, 1.42, .64, 1);
+
+  /* Compatibility aliases used by the first generation of rebuilt screens. */
+  --scr-ease: var(--scr-ease-standard);
+  --scr-ease-out: var(--scr-ease-enter);
+  --scr-ease-in: var(--scr-ease-exit);
+
+  --scr-duration-instant: 90ms;
+  --scr-duration-fast: 140ms;
+  --scr-duration: 220ms;
+  --scr-duration-moderate: 280ms;
+  --scr-duration-slow: 360ms;
+  --scr-duration-page: 300ms;
+  --scr-duration-overlay: 220ms;
+  --scr-duration-drawer: 320ms;
+  --scr-duration-ambient: 28s;
+
+  /* Shared displacement so nothing rises or slides by an arbitrary amount. */
+  --scr-distance-1: 2px;
+  --scr-distance-2: 4px;
+  --scr-distance-3: 8px;
+  --scr-distance-4: 14px;
+  --scr-distance-5: 20px;
+  --scr-lift: var(--scr-distance-1);
+  --scr-lift-strong: var(--scr-distance-2);
+  --scr-slide: var(--scr-distance-3);
+  --scr-slide-page: var(--scr-distance-4);
+  --scr-stagger-step: 42ms;
+  --scr-motion-scale-from: .985;
+
+  /* Paper grain, inline so it costs no request. Opacity is carried by the
+     layer that uses it, not baked in here. */
+  --scr-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+
+  /* Optional Premium art layers. The catalog sets these only after a real
+     asset package is available; keeping them as `none` avoids 404s and layout
+     shifts for every other theme. */
+  --scr-theme-wallpaper: none;
+  --scr-theme-wallpaper-mobile: none;
+  --scr-theme-wallpaper-overlay: transparent;
+
+  /* Atmosphere stays semantic as well. Reward themes only change their colour
+     anchors; these layers then follow automatically without a second palette. */
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-surface-sheen: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--scr-text-primary) 4%, transparent),
+    transparent 42%
+  );
+  --scr-atmosphere-glow: color-mix(in srgb, var(--scr-accent) 16%, transparent);
+  --scr-atmosphere-glow-secondary: color-mix(in srgb, var(--scr-lavender) 9%, transparent);
+  --scr-atmosphere-veil: color-mix(in srgb, var(--scr-bg) 88%, transparent);
+  --scr-atmosphere-canvas:
+    radial-gradient(110% 76% at 100% -12%, var(--scr-atmosphere-glow), transparent 58%),
+    radial-gradient(88% 60% at -12% 12%, var(--scr-atmosphere-glow-secondary), transparent 62%),
+    var(--scr-bg);
+  --scr-atmosphere-fog:
+    radial-gradient(64% 48% at 78% 4%, var(--scr-atmosphere-glow), transparent 72%),
+    radial-gradient(54% 42% at 18% 96%, var(--scr-atmosphere-glow-secondary), transparent 74%);
+  --scr-ornament-color: color-mix(in srgb, var(--scr-accent) 16%, transparent);
+  --scr-ornament-opacity: .34;
+  --scr-grain-opacity: .72;
+  --scr-ambient-strength: 1;
+
+  /* Focus is part of the material, not a browser afterthought. */
+  --scr-focus-ring: color-mix(in srgb, var(--scr-accent) 88%, white 12%);
+  --scr-focus-halo: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  /* ── Editor ────────────────────────────────────────────────────── */
+  --scr-editor-font: var(--scr-font-reading);
+  --scr-editor-line-height: var(--scr-leading-reading);
+
+  color-scheme: dark;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME — OSCURO (default)
+
+   Grafito cálido y sienna quemada: papel, tinta y la luz de un flexo.
+   Antes era violeta eléctrico sobre negro azulado (#7c5cff sobre #0e0e13),
+   que es la paleta de Linear, Vercel y medio panel de control moderno. Para
+   una herramienta de escritura eso es prestado: la app parecía un dashboard.
+
+   El violeta no se pierde, se elige: sigue vivo en `data-theme='violet'` y
+   como recompensa «Violeta Arcano».
+
+   El acento se calibró para no pisar a nadie. Sienna (#b85c34) queda lejos
+   del ámbar de Café de Medianoche, del añil de Marea de Tinta, del verde de
+   `--scr-success`, del rosa de `--scr-danger` y del oro de logros. Y su
+   luminancia relativa (~0.183) es casi la del violeta que sustituye, así que
+   el texto blanco encima mantiene su 4.5:1 sin retocar un solo componente.
+   ═══════════════════════════════════════════════════════════════════ */
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --scr-bg: #151818;
+  --scr-bg-elevated: #1c2020;
+  --scr-bg-sunken: #111414;
+  --scr-panel-bg: #202524;
+  --scr-panel-hover: #292f2e;
+  --scr-panel-strong: #333b38;
+  --scr-panel-inset: #191e1d;
+
+  /* Los bordes son luz de papel, no blanco puro: en un fondo cálido un gris
+     azulado a baja opacidad se lee como suciedad. */
+  --scr-border-subtle: rgba(227, 232, 221, .12);
+  --scr-border-strong: rgba(227, 232, 221, .24);
+  --scr-divider: rgba(227, 232, 221, .1);
+
+  /* Tinta clara sobre papel oscuro. El blanco puro deslumbra en sesiones
+     largas; #ede7dd mantiene 13:1 sobre el fondo y no vibra. */
+  --scr-text-primary: #ede7dd;
+  --scr-text-secondary: #b9c1bb;
+  /* Medido sobre --scr-panel-bg: 4.76:1. El primer valor que probé daba 4.14
+     y no llegaba al 4.5 que pide AA para texto normal. */
+  --scr-text-muted: #9aa69e;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #b85c34;
+  --scr-accent-hover: #cc6b3f;
+  --scr-accent-quiet: #d4855c;
+  --scr-accent-contrast: #e3a683;
+  --scr-lavender: #7f9bd4;
+
+  /* Derivados del acento, no del nombre. El token conserva el nombre
+     histórico —lo usan 70 sitios— pero deja de estar atado al violeta, que
+     es como ya lo hacían todos los temas de recompensa. */
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 20%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 38%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #3fbf87;
+  --scr-success-soft: rgba(63, 191, 135, .14);
+  --scr-warning: #e0a742;
+  --scr-warning-soft: rgba(224, 167, 66, .14);
+  --scr-danger: #e5556e;
+  --scr-danger-soft: rgba(229, 85, 110, .14);
+  /* Verde, ámbar, rosa y oro no se tocan: son semánticos y se reconocen por
+     el color. Solo el azul informativo baja de saturación, porque un azul
+     eléctrico sobre fondo cálido se despega de la página. */
+  --scr-info: #7f9bd4;
+  --scr-info-soft: rgba(127, 155, 212, .14);
+  --scr-gold: #d9a84f;
+  --scr-gold-soft: rgba(217, 168, 79, .14);
+
+  --scr-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --scr-shadow-md: 0 8px 24px rgba(0, 0, 0, .34);
+  --scr-shadow-lg: 0 20px 52px rgba(0, 0, 0, .44);
+  --scr-overlay: rgba(9, 7, 5, .72);
+  --scr-scrim: rgba(9, 7, 5, .58);
+
+  --scr-sidebar-bg: #191d1c;
+  --scr-topbar-bg: rgba(25, 29, 28, .96);
+  --scr-nav-bg: rgba(25, 29, 28, .98);
+
+  --scr-page-grain: rgba(240, 232, 220, .022);
+  --scr-cover-fallback: linear-gradient(155deg, #3a2a1e, #1c1915);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 86%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 94%, transparent);
+  --scr-ornament-opacity: .3;
+  --scr-grain-opacity: .66;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME — CLARO
+   ═══════════════════════════════════════════════════════════════════ */
+/* Papel, no pantalla: blancos cálidos en lugar del gris azulado de antes.
+   Mismo acento sienna que el oscuro, oscurecido para conservar el 4.5:1
+   sobre superficie clara. */
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --scr-bg: #f7f4ee;
+  --scr-bg-elevated: #fdfbf7;
+  --scr-bg-sunken: #efeae1;
+  --scr-panel-bg: #fffdf9;
+  --scr-panel-hover: #f5f1e9;
+  --scr-panel-strong: #ece6db;
+  --scr-panel-inset: #f3efe7;
+
+  --scr-border-subtle: rgba(60, 44, 28, .11);
+  --scr-border-strong: rgba(60, 44, 28, .21);
+  --scr-divider: rgba(60, 44, 28, .085);
+
+  --scr-text-primary: #241e17;
+  --scr-text-secondary: #63594c;
+  /* 4.58:1 sobre --scr-panel-bg. El tema claro venía fallando esto desde
+     antes de la paleta editorial: el gris de antes daba 3.67 y nadie lo
+     medía. */
+  --scr-text-muted: #7d7365;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #9c4a25;
+  --scr-accent-hover: #853d1d;
+  --scr-accent-quiet: #853d1d;
+  --scr-accent-contrast: #6f3116;
+  --scr-lavender: #43608f;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 9%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 15%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 30%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 16%, transparent);
+
+  --scr-success: #1d8a5f;
+  --scr-success-soft: rgba(29, 138, 95, .1);
+  --scr-warning: #a9701a;
+  --scr-warning-soft: rgba(169, 112, 26, .1);
+  --scr-danger: #c02744;
+  --scr-danger-soft: rgba(192, 39, 68, .09);
+  --scr-info: #2f5399;
+  --scr-info-soft: rgba(47, 83, 153, .1);
+  --scr-gold: #97701f;
+  --scr-gold-soft: rgba(151, 112, 31, .11);
+
+  --scr-shadow-sm: 0 1px 2px rgba(58, 42, 26, .07);
+  --scr-shadow-md: 0 8px 24px rgba(58, 42, 26, .09);
+  --scr-shadow-lg: 0 20px 52px rgba(58, 42, 26, .13);
+  --scr-overlay: rgba(253, 251, 247, .8);
+  --scr-scrim: rgba(36, 26, 16, .38);
+
+  --scr-sidebar-bg: #fffdf9;
+  --scr-topbar-bg: rgba(247, 244, 238, .86);
+  --scr-nav-bg: rgba(255, 253, 249, .95);
+
+  --scr-page-grain: rgba(60, 44, 28, .024);
+  --scr-cover-fallback: linear-gradient(155deg, #e6d8c4, #f5f1e9);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 92%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 97%, transparent);
+  --scr-ornament-opacity: .2;
+  --scr-grain-opacity: .42;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME — VIOLETA
+   ═══════════════════════════════════════════════════════════════════ */
+/* The violet reward theme is the same palette as the violet preference, so it
+   shares this block instead of duplicating 44 values. It sits after the dark
+   and light blocks, so equipping it beats either base choice on source order. */
+html[data-theme='violet'],
+html[data-reward-theme='violet'] {
+  color-scheme: dark;
+
+  --scr-bg: #0d0a17;
+  --scr-bg-elevated: #130f21;
+  --scr-bg-sunken: #08060f;
+  --scr-panel-bg: #171128;
+  --scr-panel-hover: #1e1634;
+  --scr-panel-strong: #241a3f;
+  --scr-panel-inset: #110c1e;
+
+  --scr-border-subtle: rgba(185, 167, 255, .11);
+  --scr-border-strong: rgba(185, 167, 255, .24);
+  --scr-divider: rgba(185, 167, 255, .09);
+
+  --scr-text-primary: #f3efff;
+  --scr-text-secondary: #b0a6cd;
+  /* Subido de #7a6f9b: estaba en 4.26:1 y la norma pide 4.5 */
+  --scr-text-muted: #8176a0;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #8d72ff;
+  --scr-accent-hover: #a48eff;
+  --scr-accent-quiet: #b9a7ff;
+  --scr-accent-contrast: #d4c9ff;
+  --scr-lavender: #9db4ff;
+
+  --scr-violet-soft: rgba(141, 114, 255, .17);
+  --scr-violet-soft-hover: rgba(141, 114, 255, .26);
+  --scr-violet-strong: rgba(141, 114, 255, .44);
+  --scr-violet-glow: rgba(141, 114, 255, .3);
+
+  --scr-success: #4ccb92;
+  --scr-success-soft: rgba(76, 203, 146, .15);
+  --scr-warning: #e8b355;
+  --scr-warning-soft: rgba(232, 179, 85, .15);
+  --scr-danger: #f0637c;
+  --scr-danger-soft: rgba(240, 99, 124, .15);
+  --scr-info: #9db4ff;
+  --scr-info-soft: rgba(157, 180, 255, .15);
+  --scr-gold: #e2b662;
+  --scr-gold-soft: rgba(226, 182, 98, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(0, 0, 0, .44);
+  --scr-shadow-md: 0 8px 26px rgba(10, 4, 30, .44);
+  --scr-shadow-lg: 0 22px 56px rgba(10, 4, 30, .54);
+  --scr-overlay: rgba(9, 5, 20, .74);
+  --scr-scrim: rgba(9, 5, 20, .6);
+
+  --scr-sidebar-bg: #100b1d;
+  --scr-topbar-bg: rgba(13, 10, 23, .86);
+  --scr-nav-bg: rgba(9, 6, 17, .95);
+
+  --scr-page-grain: rgba(185, 167, 255, .028);
+  --scr-cover-fallback: linear-gradient(155deg, #33255c, #171128);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 84%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 93%, transparent);
+  --scr-ornament-opacity: .38;
+  --scr-grain-opacity: .72;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEMES — TEMÁTICOS (elección manual)
+   Halloween y Navidad viven en la MISMA capa que light/dark/violet:
+   se registran en `GlobalSettingsService` (ThemePreference tema-cache),
+   se eligen en Temas → Temas temáticos y se abandonan volviendo a
+   cualquier tema normal. Nada los activa por fecha; son preferencias.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME — HALLOWEEN
+   Biblioteca gótica nocturna: negro tinta y ciruela bajo el cobre.
+   El cobre/ámbar es ACENTO, no superficie dominante.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme='halloween'] {
+  color-scheme: dark;
+
+  --scr-bg: #0c0812;
+  --scr-bg-elevated: #120c1c;
+  --scr-bg-sunken: #07040b;
+  --scr-panel-bg: #180f23;
+  --scr-panel-hover: #201530;
+  --scr-panel-strong: #2a1c3f;
+  --scr-panel-inset: #120a1a;
+
+  --scr-border-subtle: rgba(196, 156, 226, .12);
+  --scr-border-strong: rgba(196, 156, 226, .26);
+  --scr-divider: rgba(196, 156, 226, .1);
+
+  /* Hueso/marfil sobre la tinta: el blanco puro deslumbra en gótico. */
+  --scr-text-primary: #f0e8df;
+  --scr-text-secondary: #c6b6cd;
+  --scr-text-muted: #9e8ba9;
+  --scr-text-on-accent: #ffffff;
+
+  /* Cobre envejecido como acento: 4.6:1 con el hueso sin plagar la UI. */
+  --scr-accent: #a8643e;
+  --scr-accent-hover: #bd7a52;
+  --scr-accent-quiet: #dfb48f;
+  --scr-accent-contrast: #f2d2b6;
+  --scr-lavender: #a38fd6;
+
+  /* Derivados del acento, mismos alphas que los demás temas. */
+  --scr-violet-soft: rgba(168, 100, 62, .17);
+  --scr-violet-soft-hover: rgba(168, 100, 62, .26);
+  --scr-violet-strong: rgba(168, 100, 62, .44);
+  --scr-violet-glow: rgba(168, 100, 62, .3);
+
+  --scr-success: #45b883;
+  --scr-success-soft: rgba(69, 184, 131, .15);
+  --scr-warning: #d9a53f;
+  --scr-warning-soft: rgba(217, 165, 63, .15);
+  --scr-danger: #e5556e;
+  --scr-danger-soft: rgba(229, 85, 110, .15);
+  --scr-info: #a38fd6;
+  --scr-info-soft: rgba(163, 143, 214, .15);
+  --scr-gold: #e0b066;
+  --scr-gold-soft: rgba(224, 176, 102, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(4, 2, 8, .46);
+  --scr-shadow-md: 0 8px 26px rgba(4, 2, 8, .46);
+  --scr-shadow-lg: 0 22px 56px rgba(4, 2, 8, .56);
+  --scr-overlay: rgba(4, 2, 8, .76);
+  --scr-scrim: rgba(4, 2, 8, .6);
+
+  --scr-sidebar-bg: #0e0917;
+  --scr-topbar-bg: rgba(12, 9, 23, .88);
+  --scr-nav-bg: rgba(7, 4, 12, .95);
+
+  --scr-page-grain: rgba(223, 180, 143, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #37204a, #140c1e);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 86%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 94%, transparent);
+  --scr-ornament-opacity: .34;
+  --scr-grain-opacity: .68;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   THEME — NAVIDAD
+   Estudio de escritura cálido en una noche de invierno: verde bosque
+   profundo, borgoña y oro viejo con marfil. Premium y editorial.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme='christmas'] {
+  color-scheme: dark;
+
+  --scr-bg: #0b1310;
+  --scr-bg-elevated: #111d18;
+  --scr-bg-sunken: #060b09;
+  --scr-panel-bg: #15221c;
+  --scr-panel-hover: #1c2e26;
+  --scr-panel-strong: #253a2f;
+  --scr-panel-inset: #0f1a15;
+
+  /* Bordes de oro viejo: cálido sin saturar la pantalla. */
+  --scr-border-subtle: rgba(212, 188, 138, .12);
+  --scr-border-strong: rgba(212, 188, 138, .26);
+  --scr-divider: rgba(212, 188, 138, .1);
+
+  --scr-text-primary: #f3eee6;
+  --scr-text-secondary: #bcc4ba;
+  --scr-text-muted: #8f9c92;
+  /* Tinta oscura sobre el oro, como en los sellos clásicos. */
+  --scr-text-on-accent: #241e12;
+
+  --scr-accent: #c9a35e;
+  --scr-accent-hover: #d8b573;
+  --scr-accent-quiet: #e6c98f;
+  --scr-accent-contrast: #f6e3bd;
+  --scr-lavender: #a7c4e8;
+
+  --scr-violet-soft: rgba(201, 163, 94, .17);
+  --scr-violet-soft-hover: rgba(201, 163, 94, .26);
+  --scr-violet-strong: rgba(201, 163, 94, .44);
+  --scr-violet-glow: rgba(201, 163, 94, .3);
+
+  --scr-success: #4cae7f;
+  --scr-success-soft: rgba(76, 174, 127, .15);
+  --scr-warning: #d8a94a;
+  --scr-warning-soft: rgba(216, 169, 74, .15);
+  --scr-danger: #d95f6e;
+  --scr-danger-soft: rgba(217, 95, 110, .15);
+  --scr-info: #a7c4e8;
+  --scr-info-soft: rgba(167, 196, 232, .15);
+  --scr-gold: #d3ab64;
+  --scr-gold-soft: rgba(211, 171, 100, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(6, 10, 8, .44);
+  --scr-shadow-md: 0 8px 26px rgba(6, 10, 8, .44);
+  --scr-shadow-lg: 0 22px 56px rgba(6, 10, 8, .54);
+  --scr-overlay: rgba(5, 9, 7, .74);
+  --scr-scrim: rgba(5, 9, 7, .6);
+
+  --scr-sidebar-bg: #0d1813;
+  --scr-topbar-bg: rgba(11, 19, 16, .88);
+  --scr-nav-bg: rgba(6, 11, 9, .95);
+
+  --scr-page-grain: rgba(230, 201, 143, .03);
+  /* El borgoña entra por la luz del respaldo editorial, no por la UI. */
+  --scr-cover-fallback: linear-gradient(155deg, #3f2028, #15221c);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 86%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 94%, transparent);
+  --scr-ornament-opacity: .3;
+  --scr-grain-opacity: .6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   REWARD THEMES
+
+   Earned by writing, equipped from the collection vault. They live here —
+   not in TypeScript — for three reasons: the pre-paint script in index.html
+   can restore an attribute before Angular boots (a JS table cannot, so it
+   always flashed); `color-scheme` is real CSS; and unequipping becomes one
+   attribute change instead of bookkeeping which inline properties to remove.
+
+   PRECEDENCE: these blocks are emitted AFTER the base `data-theme` blocks
+   above. Both selectors are specificity (0,1,1), so source order alone makes
+   the reward theme win — no `!important`, no JS. With `data-reward-theme`
+   absent or `default`, nothing here matches and the user's own light/dark/
+   violet choice shows through untouched.
+
+   Each theme fixes its own anchors and derives the rest with `color-mix`, so
+   selection, focus and glow follow the equipped theme instead of staying
+   violet in a green forest.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Pergamino Antiguo — the only light reward theme. */
+html[data-reward-theme='parchment'] {
+  color-scheme: light;
+
+  --scr-bg: #f3e5c4;
+  --scr-bg-elevated: #fbf2dd;
+  --scr-bg-sunken: #ead7ae;
+  --scr-panel-bg: #fbf2dd;
+  --scr-panel-hover: #eeddbb;
+  --scr-panel-strong: #e3cca0;
+  --scr-panel-inset: #f0e3c1;
+
+  --scr-border-subtle: rgba(91, 66, 29, .18);
+  --scr-border-strong: rgba(91, 66, 29, .32);
+  --scr-divider: rgba(91, 66, 29, .12);
+
+  --scr-text-primary: #302516;
+  --scr-text-secondary: #746044;
+  /* Bajado de #977f5c: estaba en 3.05:1, ilegible sobre el pergamino */
+  --scr-text-muted: #756247;
+  --scr-text-on-accent: #fdf8ec;
+
+  --scr-accent: #9d672f;
+  --scr-accent-hover: #855524;
+  --scr-accent-quiet: #74451f;
+  --scr-accent-contrast: #5c3616;
+  --scr-lavender: #8a6a3a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 11%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 18%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 34%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 18%, transparent);
+
+  --scr-success: #1d7a52;
+  --scr-success-soft: rgba(29, 122, 82, .12);
+  --scr-warning: #9a6414;
+  --scr-warning-soft: rgba(154, 100, 20, .13);
+  --scr-danger: #a83232;
+  --scr-danger-soft: rgba(168, 50, 50, .11);
+  --scr-info: #3f5f9c;
+  --scr-info-soft: rgba(63, 95, 156, .11);
+  --scr-gold: #8a6318;
+  --scr-gold-soft: rgba(138, 99, 24, .14);
+
+  --scr-shadow-sm: 0 1px 2px rgba(73, 48, 18, .1);
+  --scr-shadow-md: 0 14px 36px rgba(73, 48, 18, .11);
+  --scr-shadow-lg: 0 18px 44px rgba(73, 48, 18, .16);
+  --scr-overlay: rgba(250, 239, 214, .78);
+  --scr-scrim: rgba(48, 37, 22, .38);
+
+  --scr-sidebar-bg: #ead7ae;
+  --scr-topbar-bg: rgba(243, 229, 196, .86);
+  --scr-nav-bg: rgba(250, 241, 219, .95);
+
+  --scr-page-grain: rgba(73, 48, 18, .026);
+  --scr-cover-fallback: linear-gradient(155deg, #e0c99b, #fbf2dd);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 94%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 98%, transparent);
+  --scr-ornament-opacity: .42;
+  --scr-grain-opacity: .78;
+}
+
+/* Sine — neon magenta on near-black. */
+html[data-reward-theme='sine'] {
+  color-scheme: dark;
+
+  --scr-bg: #090712;
+  --scr-bg-elevated: #171020;
+  --scr-bg-sunken: #05040c;
+  --scr-panel-bg: #171020;
+  --scr-panel-hover: #21152d;
+  --scr-panel-strong: #2d1938;
+  --scr-panel-inset: #110b19;
+
+  --scr-border-subtle: rgba(255, 83, 206, .16);
+  --scr-border-strong: rgba(255, 83, 206, .3);
+  --scr-divider: rgba(255, 83, 206, .1);
+
+  --scr-text-primary: #fff4fc;
+  --scr-text-secondary: #c2a7bd;
+  --scr-text-muted: #8b7488;
+  --scr-text-on-accent: #14040f;
+
+  --scr-accent: #ec4fc4;
+  --scr-accent-hover: #f56ad0;
+  --scr-accent-quiet: #ff9fe7;
+  --scr-accent-contrast: #ffb8ee;
+  --scr-lavender: #b07fd8;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 14%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 40%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 26%, transparent);
+
+  --scr-success: #3fbf87;
+  --scr-success-soft: rgba(63, 191, 135, .14);
+  --scr-warning: #e0a742;
+  --scr-warning-soft: rgba(224, 167, 66, .14);
+  --scr-danger: #ff5a7d;
+  --scr-danger-soft: rgba(255, 90, 125, .15);
+  --scr-info: #b07fd8;
+  --scr-info-soft: rgba(176, 127, 216, .15);
+  --scr-gold: #e2b662;
+  --scr-gold-soft: rgba(226, 182, 98, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(2, 1, 5, .5);
+  --scr-shadow-md: 0 16px 44px rgba(2, 1, 5, .3);
+  --scr-shadow-lg: 0 20px 52px rgba(2, 1, 5, .42);
+  --scr-overlay: rgba(8, 5, 14, .75);
+  --scr-scrim: rgba(8, 5, 14, .62);
+
+  --scr-sidebar-bg: #10091a;
+  --scr-topbar-bg: rgba(9, 7, 18, .86);
+  --scr-nav-bg: rgba(6, 4, 12, .95);
+
+  --scr-page-grain: rgba(255, 83, 206, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #3a1442, #171020);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 87%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .3;
+  --scr-grain-opacity: .6;
+}
+
+/* Neón Narrativo — cyan on deep teal. */
+html[data-reward-theme='cyberpunk'] {
+  color-scheme: dark;
+
+  --scr-bg: #020c12;
+  --scr-bg-elevated: #071b24;
+  --scr-bg-sunken: #01080c;
+  --scr-panel-bg: #071b24;
+  --scr-panel-hover: #0b2731;
+  --scr-panel-strong: #10343e;
+  --scr-panel-inset: #04141b;
+
+  --scr-border-subtle: rgba(30, 225, 236, .17);
+  --scr-border-strong: rgba(30, 225, 236, .34);
+  --scr-divider: rgba(30, 225, 236, .11);
+
+  --scr-text-primary: #e9feff;
+  --scr-text-secondary: #8fcbd0;
+  --scr-text-muted: #5f9199;
+  --scr-text-on-accent: #01161a;
+
+  --scr-accent: #1ee1ec;
+  --scr-accent-hover: #4aeaf3;
+  --scr-accent-quiet: #74f5f8;
+  --scr-accent-contrast: #a4fbfd;
+  --scr-lavender: #6fb6ff;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 38%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 24%, transparent);
+
+  --scr-success: #35d99a;
+  --scr-success-soft: rgba(53, 217, 154, .15);
+  --scr-warning: #e8b355;
+  --scr-warning-soft: rgba(232, 179, 85, .15);
+  --scr-danger: #ff5f7a;
+  --scr-danger-soft: rgba(255, 95, 122, .15);
+  --scr-info: #6fb6ff;
+  --scr-info-soft: rgba(111, 182, 255, .15);
+  --scr-gold: #e2b662;
+  --scr-gold-soft: rgba(226, 182, 98, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(0, 2, 4, .52);
+  --scr-shadow-md: 0 16px 44px rgba(0, 2, 4, .31);
+  --scr-shadow-lg: 0 20px 52px rgba(0, 2, 4, .44);
+  --scr-overlay: rgba(1, 9, 13, .76);
+  --scr-scrim: rgba(1, 9, 13, .64);
+
+  --scr-sidebar-bg: #03141c;
+  --scr-topbar-bg: rgba(2, 12, 18, .86);
+  --scr-nav-bg: rgba(1, 8, 12, .95);
+
+  --scr-page-grain: rgba(30, 225, 236, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #0b3b47, #071b24);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 86%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 94%, transparent);
+  --scr-ornament-opacity: .26;
+  --scr-grain-opacity: .54;
+}
+
+/* Bosque Ancestral — moss green on deep bark. */
+html[data-reward-theme='forest'] {
+  color-scheme: dark;
+
+  --scr-bg: #09110b;
+  --scr-bg-elevated: #142018;
+  --scr-bg-sunken: #050b07;
+  --scr-panel-bg: #142018;
+  --scr-panel-hover: #1c2d20;
+  --scr-panel-strong: #263a29;
+  --scr-panel-inset: #0d1710;
+
+  --scr-border-subtle: rgba(139, 193, 111, .17);
+  --scr-border-strong: rgba(139, 193, 111, .32);
+  --scr-divider: rgba(139, 193, 111, .11);
+
+  --scr-text-primary: #f0f7e8;
+  --scr-text-secondary: #a7bba4;
+  --scr-text-muted: #74886f;
+  --scr-text-on-accent: #0b1a09;
+
+  --scr-accent: #8bc16f;
+  --scr-accent-hover: #9ecf84;
+  --scr-accent-quiet: #b9dc9f;
+  --scr-accent-contrast: #cfe9bd;
+  --scr-lavender: #8fb9a8;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 36%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #8fb9a8;
+  --scr-info-soft: rgba(143, 185, 168, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(1, 5, 2, .48);
+  --scr-shadow-md: 0 16px 44px rgba(1, 5, 2, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(1, 5, 2, .4);
+  --scr-overlay: rgba(5, 11, 7, .74);
+  --scr-scrim: rgba(5, 11, 7, .6);
+
+  --scr-sidebar-bg: #0d180f;
+  --scr-topbar-bg: rgba(9, 17, 11, .86);
+  --scr-nav-bg: rgba(6, 12, 8, .95);
+
+  --scr-page-grain: rgba(139, 193, 111, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #24401f, #142018);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* ───────────────────────────────────────────────────────────────────
+   Rewarded-ad themes.
+   Unlocked with COSMETIC_CREDITS rather than by writing, so they sit in
+   their own pool and never devalue what the vault says was earned.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* Café de Medianoche — amber on roasted brown. The 2am writing desk. */
+html[data-reward-theme='cafe_medianoche'] {
+  color-scheme: dark;
+
+  --scr-bg: #17110c;
+  --scr-bg-elevated: #241a12;
+  --scr-bg-sunken: #0f0b07;
+  --scr-panel-bg: #241a12;
+  --scr-panel-hover: #302217;
+  --scr-panel-strong: #3d2c1d;
+  --scr-panel-inset: #1c140d;
+
+  --scr-border-subtle: rgba(214, 160, 90, .16);
+  --scr-border-strong: rgba(214, 160, 90, .32);
+  --scr-divider: rgba(214, 160, 90, .1);
+
+  --scr-text-primary: #f6ead9;
+  --scr-text-secondary: #c8b298;
+  --scr-text-muted: #8f7c66;
+  --scr-text-on-accent: #1a1109;
+
+  --scr-accent: #d6a05a;
+  --scr-accent-hover: #e2b26f;
+  --scr-accent-quiet: #efcb96;
+  --scr-accent-contrast: #f2d3a4;
+  --scr-lavender: #b98b62;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 14%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 40%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 24%, transparent);
+
+  --scr-success: #6fae72;
+  --scr-success-soft: rgba(111, 174, 114, .14);
+  --scr-warning: #d99b3f;
+  --scr-warning-soft: rgba(217, 155, 63, .14);
+  --scr-danger: #cf6a5a;
+  --scr-danger-soft: rgba(207, 106, 90, .15);
+  --scr-info: #b98b62;
+  --scr-info-soft: rgba(185, 139, 98, .15);
+  --scr-gold: #e0b063;
+  --scr-gold-soft: rgba(224, 176, 99, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(8, 5, 2, .5);
+  --scr-shadow-md: 0 16px 44px rgba(8, 5, 2, .32);
+  --scr-shadow-lg: 0 20px 52px rgba(8, 5, 2, .44);
+  --scr-overlay: rgba(14, 9, 5, .75);
+  --scr-scrim: rgba(14, 9, 5, .62);
+
+  --scr-sidebar-bg: #1c140d;
+  --scr-topbar-bg: rgba(23, 17, 12, .88);
+  --scr-nav-bg: rgba(15, 11, 7, .95);
+
+  --scr-page-grain: rgba(214, 160, 90, .035);
+  --scr-cover-fallback: linear-gradient(155deg, #4a3320, #241a12);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 87%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .28;
+  --scr-grain-opacity: .68;
+}
+
+/* Marea de Tinta — indigo wash, like ink bleeding through wet paper. */
+html[data-reward-theme='marea_de_tinta'] {
+  color-scheme: dark;
+
+  --scr-bg: #0a1018;
+  --scr-bg-elevated: #121c28;
+  --scr-bg-sunken: #060b11;
+  --scr-panel-bg: #121c28;
+  --scr-panel-hover: #1a2836;
+  --scr-panel-strong: #243646;
+  --scr-panel-inset: #0d151f;
+
+  --scr-border-subtle: rgba(106, 168, 196, .16);
+  --scr-border-strong: rgba(106, 168, 196, .32);
+  --scr-divider: rgba(106, 168, 196, .1);
+
+  --scr-text-primary: #e6f1f7;
+  --scr-text-secondary: #a3bccc;
+  --scr-text-muted: #6f8899;
+  --scr-text-on-accent: #05121a;
+
+  --scr-accent: #5fa8c7;
+  --scr-accent-hover: #77bad7;
+  --scr-accent-quiet: #9ed3e8;
+  --scr-accent-contrast: #aadcef;
+  --scr-lavender: #7e9fd4;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 14%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 40%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 26%, transparent);
+
+  --scr-success: #4fb08d;
+  --scr-success-soft: rgba(79, 176, 141, .14);
+  --scr-warning: #d2a24c;
+  --scr-warning-soft: rgba(210, 162, 76, .14);
+  --scr-danger: #d96a76;
+  --scr-danger-soft: rgba(217, 106, 118, .15);
+  --scr-info: #7e9fd4;
+  --scr-info-soft: rgba(126, 159, 212, .15);
+  --scr-gold: #d8b673;
+  --scr-gold-soft: rgba(216, 182, 115, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(2, 6, 10, .5);
+  --scr-shadow-md: 0 16px 44px rgba(2, 6, 10, .32);
+  --scr-shadow-lg: 0 20px 52px rgba(2, 6, 10, .44);
+  --scr-overlay: rgba(5, 10, 16, .75);
+  --scr-scrim: rgba(5, 10, 16, .62);
+
+  --scr-sidebar-bg: #0d151f;
+  --scr-topbar-bg: rgba(10, 16, 24, .88);
+  --scr-nav-bg: rgba(6, 11, 17, .95);
+
+  --scr-page-grain: rgba(106, 168, 196, .035);
+  --scr-cover-fallback: linear-gradient(155deg, #1d3a4e, #121c28);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 87%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .3;
+  --scr-grain-opacity: .64;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DENSITY — orthogonal to theme
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-ui-density='compact'] {
+  --scr-density-gap: 10px;
+  --scr-density-pad: 14px;
+  --scr-density-row: 52px;
+}
+
+:root,
+html[data-ui-density='comfortable'] {
+  --scr-density-gap: 14px;
+  --scr-density-pad: 18px;
+  --scr-density-row: 60px;
+}
+
+html[data-ui-density='spacious'] {
+  --scr-density-gap: 20px;
+  --scr-density-pad: 24px;
+  --scr-density-row: 68px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COVER AND ATMOSPHERE BASELINE
+   These values define the single, responsive Scriptoria presentation.
+   ═══════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   LEGACY ALIASES
+   The pre-remake codebase reads these names directly. They now resolve
+   to the semantic layer so untouched surfaces inherit the new system
+   instead of rendering the old palette. Do not add new usages.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --ion-background-color: var(--scr-bg);
+  --ion-text-color: var(--scr-text-primary);
+  --ion-font-family: var(--scr-font-body);
+
+  --scr-app-bg: var(--scr-bg);
+  --scr-surface: var(--scr-panel-bg);
+  --scr-surface-soft: var(--scr-panel-hover);
+  --scr-primary: var(--scr-accent);
+  --scr-primary-dark: var(--scr-accent-quiet);
+  --scr-muted: var(--scr-text-secondary);
+  --scr-border: var(--scr-border-subtle);
+  --scr-border-soft: var(--scr-border-subtle);
+  --scr-radius: var(--scr-radius-lg);
+  --scr-acid-white: var(--scr-brand-paper);
+  --scr-shadow: var(--scr-shadow-md);
+  --scr-shadow-soft: var(--scr-shadow-md);
+  --scr-heading-font: var(--scr-font-display);
+  --scr-interface-font: var(--scr-font-body);
+  --scr-panel-soft: var(--scr-panel-hover);
+  --scr-panel-highlight: var(--scr-violet-soft);
+  --scr-writer-surface: var(--scr-bg);
+  --scr-writer-glow: var(--scr-violet-glow);
+  --scr-profile-frame: var(--scr-accent);
+  --scr-profile-frame-glow: transparent;
+  --scr-profile-background: var(--scr-panel-bg);
+}
+
+/* User preference and OS preference share the same token-level contract.
+   Components written only in terms of these values become accessible without
+   carrying their own media query. Atmosphere remains visible, but stationary. */
+html[data-reduce-motion='true'] {
+  --scr-duration-instant: 1ms;
+  --scr-duration-fast: 1ms;
+  --scr-duration: 1ms;
+  --scr-duration-moderate: 1ms;
+  --scr-duration-slow: 1ms;
+  --scr-duration-page: 1ms;
+  --scr-duration-overlay: 1ms;
+  --scr-duration-drawer: 1ms;
+  --scr-duration-ambient: 1ms;
+  --scr-distance-1: 0px;
+  --scr-distance-2: 0px;
+  --scr-distance-3: 0px;
+  --scr-distance-4: 0px;
+  --scr-distance-5: 0px;
+  --scr-motion-scale-from: 1;
+  --scr-stagger-step: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --scr-duration-instant: 1ms;
+    --scr-duration-fast: 1ms;
+    --scr-duration: 1ms;
+    --scr-duration-moderate: 1ms;
+    --scr-duration-slow: 1ms;
+    --scr-duration-page: 1ms;
+    --scr-duration-overlay: 1ms;
+    --scr-duration-drawer: 1ms;
+    --scr-duration-ambient: 1ms;
+    --scr-distance-1: 0px;
+    --scr-distance-2: 0px;
+    --scr-distance-3: 0px;
+    --scr-distance-4: 0px;
+    --scr-distance-5: 0px;
+    --scr-motion-scale-from: 1;
+    --scr-stagger-step: 0ms;
+  }
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PALETAS DE RECOMPENSA
+
+   Generadas a partir del carácter de cada tema —un fondo, un acento, un
+   aire— con la misma fórmula para todas: las superficies son variaciones
+   del fondo y **todos los textos se ajustan hasta pasar 4.5:1 sobre él**.
+
+   Escribir cuarenta y siete colores a mano, veintiséis veces, garantiza
+   dos cosas: incoherencias entre temas y contraste roto en alguno. El
+   guardia de `reward-themes.spec.ts` comprueba las tres cosas que un
+   tema necesita para existir: fila, entrada de catálogo y paleta.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Biblioteca Eterna — roble, polvo dorado y lomos de cuero. */
+html[data-reward-theme='biblioteca_eterna'] {
+  color-scheme: dark;
+
+  --scr-bg: #191410;
+  --scr-bg-elevated: #26211d;
+  --scr-bg-sunken: #100d0a;
+  --scr-panel-bg: #26211d;
+  --scr-panel-hover: #332e2b;
+  --scr-panel-strong: #403c38;
+  --scr-panel-inset: #14100d;
+
+  --scr-border-subtle: rgba(201, 162, 39, .17);
+  --scr-border-strong: rgba(201, 162, 39, .34);
+  --scr-divider: rgba(201, 162, 39, .11);
+
+  --scr-text-primary: #edecec;
+  --scr-text-secondary: #a3a09f;
+  --scr-text-muted: #827f7e;
+  --scr-text-on-accent: #241d07;
+
+  --scr-accent: #c9a227;
+  --scr-accent-hover: #d2b14a;
+  --scr-accent-quiet: #d9be68;
+  --scr-accent-contrast: #e1cc88;
+  --scr-lavender: #8f7a4a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #d7b95d;
+  --scr-info-soft: rgba(215, 185, 93, .15);
+  --scr-gold: #e0bc52;
+  --scr-gold-soft: rgba(224, 188, 82, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(10, 8, 6, .48);
+  --scr-shadow-md: 0 16px 44px rgba(10, 8, 6, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(10, 8, 6, .4);
+  --scr-overlay: rgba(19, 15, 12, .74);
+  --scr-scrim: rgba(19, 15, 12, .6);
+
+  --scr-sidebar-bg: #201b17;
+  --scr-topbar-bg: rgba(30, 25, 21, .86);
+  --scr-nav-bg: rgba(25, 20, 16, .95);
+
+  --scr-page-grain: rgba(201, 162, 39, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #715b1c, #14100d);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Nocturno — el cielo antes del amanecer, cuando nadie molesta. */
+html[data-reward-theme='nocturno'] {
+  color-scheme: dark;
+
+  --scr-bg: #0a0d1a;
+  --scr-bg-elevated: #171a27;
+  --scr-bg-sunken: #070811;
+  --scr-panel-bg: #171a27;
+  --scr-panel-hover: #252834;
+  --scr-panel-strong: #333541;
+  --scr-panel-inset: #080a15;
+
+  --scr-border-subtle: rgba(125, 140, 214, .17);
+  --scr-border-strong: rgba(125, 140, 214, .34);
+  --scr-divider: rgba(125, 140, 214, .11);
+
+  --scr-text-primary: #ebeced;
+  --scr-text-secondary: #9c9ea3;
+  --scr-text-muted: #7a7c83;
+  --scr-text-on-accent: #171927;
+
+  --scr-accent: #7d8cd6;
+  --scr-accent-hover: #929edd;
+  --scr-accent-quiet: #a4afe2;
+  --scr-accent-contrast: #b8c0e8;
+  --scr-lavender: #aab4ea;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #8fa0e0;
+  --scr-info-soft: rgba(143, 160, 224, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(4, 5, 10, .48);
+  --scr-shadow-md: 0 16px 44px rgba(4, 5, 10, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(4, 5, 10, .4);
+  --scr-overlay: rgba(8, 10, 20, .74);
+  --scr-scrim: rgba(8, 10, 20, .6);
+
+  --scr-sidebar-bg: #111421;
+  --scr-topbar-bg: rgba(15, 18, 31, .86);
+  --scr-nav-bg: rgba(10, 13, 26, .95);
+
+  --scr-page-grain: rgba(125, 140, 214, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #444d78, #080a15);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Archivo Real — lacre, corona y documentos que nadie puede tocar. */
+html[data-reward-theme='archivo_real'] {
+  color-scheme: dark;
+
+  --scr-bg: #17110c;
+  --scr-bg-elevated: #241e19;
+  --scr-bg-sunken: #0f0b08;
+  --scr-panel-bg: #241e19;
+  --scr-panel-hover: #312c27;
+  --scr-panel-strong: #3e3935;
+  --scr-panel-inset: #120e0a;
+
+  --scr-border-subtle: rgba(212, 175, 55, .17);
+  --scr-border-strong: rgba(212, 175, 55, .34);
+  --scr-divider: rgba(212, 175, 55, .11);
+
+  --scr-text-primary: #ececec;
+  --scr-text-secondary: #a19f9e;
+  --scr-text-muted: #817e7c;
+  --scr-text-on-accent: #26200a;
+
+  --scr-accent: #d4af37;
+  --scr-accent-hover: #dbbc57;
+  --scr-accent-quiet: #e1c773;
+  --scr-accent-contrast: #e7d391;
+  --scr-lavender: #a8874a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #dfc369;
+  --scr-info-soft: rgba(223, 195, 105, .15);
+  --scr-gold: #e6c454;
+  --scr-gold-soft: rgba(230, 196, 84, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(9, 7, 5, .48);
+  --scr-shadow-md: 0 16px 44px rgba(9, 7, 5, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(9, 7, 5, .4);
+  --scr-overlay: rgba(17, 13, 9, .74);
+  --scr-scrim: rgba(17, 13, 9, .6);
+
+  --scr-sidebar-bg: #1e1813;
+  --scr-topbar-bg: rgba(28, 22, 17, .86);
+  --scr-nav-bg: rgba(23, 17, 12, .95);
+
+  --scr-page-grain: rgba(212, 175, 55, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #766022, #120e0a);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Vacío Cósmico — la nada entre galaxias, donde solo existe tu texto. */
+html[data-reward-theme='vacio_cosmico'] {
+  color-scheme: dark;
+
+  --scr-bg: #05060f;
+  --scr-bg-elevated: #13141c;
+  --scr-bg-sunken: #03040a;
+  --scr-panel-bg: #13141c;
+  --scr-panel-hover: #21222a;
+  --scr-panel-strong: #2f3037;
+  --scr-panel-inset: #04050c;
+
+  --scr-border-subtle: rgba(139, 111, 240, .17);
+  --scr-border-strong: rgba(139, 111, 240, .34);
+  --scr-divider: rgba(139, 111, 240, .11);
+
+  --scr-text-primary: #ebebec;
+  --scr-text-secondary: #9b9b9f;
+  --scr-text-muted: #77787d;
+  --scr-text-on-accent: #19142b;
+
+  --scr-accent: #8b6ff0;
+  --scr-accent-hover: #9e86f2;
+  --scr-accent-quiet: #ae9af5;
+  --scr-accent-contrast: #bfb0f7;
+  --scr-lavender: #5ad4e6;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #5ad4e6;
+  --scr-info-soft: rgba(90, 212, 230, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(2, 2, 6, .48);
+  --scr-shadow-md: 0 16px 44px rgba(2, 2, 6, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(2, 2, 6, .4);
+  --scr-overlay: rgba(4, 5, 11, .74);
+  --scr-scrim: rgba(4, 5, 11, .6);
+
+  --scr-sidebar-bg: #0d0d16;
+  --scr-topbar-bg: rgba(10, 11, 20, .86);
+  --scr-nav-bg: rgba(5, 6, 15, .95);
+
+  --scr-page-grain: rgba(139, 111, 240, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #483b80, #04050c);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Bosque Arcano — musgo, niebla y luces que no deberían estar ahí. */
+html[data-reward-theme='bosque_arcano'] {
+  color-scheme: dark;
+
+  --scr-bg: #0b1510;
+  --scr-bg-elevated: #18221d;
+  --scr-bg-sunken: #070e0a;
+  --scr-panel-bg: #18221d;
+  --scr-panel-hover: #262f2b;
+  --scr-panel-strong: #343d38;
+  --scr-panel-inset: #09110d;
+
+  --scr-border-subtle: rgba(95, 208, 160, .17);
+  --scr-border-strong: rgba(95, 208, 160, .34);
+  --scr-divider: rgba(95, 208, 160, .11);
+
+  --scr-text-primary: #ebecec;
+  --scr-text-secondary: #9da19f;
+  --scr-text-muted: #7b807e;
+  --scr-text-on-accent: #11251d;
+
+  --scr-accent: #5fd0a0;
+  --scr-accent-hover: #79d8af;
+  --scr-accent-quiet: #8fdebd;
+  --scr-accent-contrast: #a7e5cb;
+  --scr-lavender: #9fe8c4;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #5fd0a0;
+  --scr-success-soft: rgba(95, 208, 160, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #87dcb8;
+  --scr-info-soft: rgba(135, 220, 184, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(4, 8, 6, .48);
+  --scr-shadow-md: 0 16px 44px rgba(4, 8, 6, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(4, 8, 6, .4);
+  --scr-overlay: rgba(8, 16, 12, .74);
+  --scr-scrim: rgba(8, 16, 12, .6);
+
+  --scr-sidebar-bg: #121c17;
+  --scr-topbar-bg: rgba(16, 26, 21, .86);
+  --scr-nav-bg: rgba(11, 21, 16, .95);
+
+  --scr-page-grain: rgba(95, 208, 160, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #357358, #09110d);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Cyber Scriptorium — fósforo verde sobre terminal, el scriptorium del futuro. */
+html[data-reward-theme='cyber_scriptorium'] {
+  color-scheme: dark;
+
+  --scr-bg: #04100b;
+  --scr-bg-elevated: #121d18;
+  --scr-bg-sunken: #030a07;
+  --scr-panel-bg: #121d18;
+  --scr-panel-hover: #202b26;
+  --scr-panel-strong: #2e3834;
+  --scr-panel-inset: #030d09;
+
+  --scr-border-subtle: rgba(62, 240, 138, .17);
+  --scr-border-strong: rgba(62, 240, 138, .34);
+  --scr-divider: rgba(62, 240, 138, .11);
+
+  --scr-text-primary: #ebeceb;
+  --scr-text-secondary: #9a9f9d;
+  --scr-text-muted: #777e7b;
+  --scr-text-on-accent: #0b2b19;
+
+  --scr-accent: #3ef08a;
+  --scr-accent-hover: #5df29d;
+  --scr-accent-quiet: #78f5ad;
+  --scr-accent-contrast: #95f7bf;
+  --scr-lavender: #7df5b4;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #3ef08a;
+  --scr-success-soft: rgba(62, 240, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #6ef4a7;
+  --scr-info-soft: rgba(110, 244, 167, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(2, 6, 4, .48);
+  --scr-shadow-md: 0 16px 44px rgba(2, 6, 4, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(2, 6, 4, .4);
+  --scr-overlay: rgba(3, 12, 8, .74);
+  --scr-scrim: rgba(3, 12, 8, .6);
+
+  --scr-sidebar-bg: #0c1712;
+  --scr-topbar-bg: rgba(9, 21, 16, .86);
+  --scr-nav-bg: rgba(4, 16, 11, .95);
+
+  --scr-page-grain: rgba(62, 240, 138, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #21804b, #030d09);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Santuario Celestial — luz de vidriera al mediodía sobre piedra clara. */
+html[data-reward-theme='santuario_celestial'] {
+  color-scheme: light;
+
+  --scr-bg: #fbf7ef;
+  --scr-bg-elevated: #f2eee7;
+  --scr-bg-sunken: #fcfaf5;
+  --scr-panel-bg: #f2eee7;
+  --scr-panel-hover: #e3e0d9;
+  --scr-panel-strong: #d5d1cb;
+  --scr-panel-inset: #fcf9f2;
+
+  --scr-border-subtle: rgba(168, 129, 60, .17);
+  --scr-border-strong: rgba(168, 129, 60, .34);
+  --scr-divider: rgba(168, 129, 60, .11);
+
+  --scr-text-primary: #2c261c;
+  --scr-text-secondary: #746f66;
+  --scr-text-muted: #736f68;
+  --scr-text-on-accent: #1e170b;
+
+  --scr-accent: #a8813c;
+  --scr-accent-hover: #8d6c32;
+  --scr-accent-quiet: #765a2a;
+  --scr-accent-contrast: #5c4721;
+  --scr-lavender: #c9a961;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #7e612d;
+  --scr-info-soft: rgba(126, 97, 45, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(100, 99, 96, .48);
+  --scr-shadow-md: 0 16px 44px rgba(100, 99, 96, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(100, 99, 96, .4);
+  --scr-overlay: rgba(252, 249, 243, .74);
+  --scr-scrim: rgba(252, 249, 243, .6);
+
+  --scr-sidebar-bg: #f6f2ea;
+  --scr-topbar-bg: rgba(246, 242, 234, .86);
+  --scr-nav-bg: rgba(251, 247, 239, .95);
+
+  --scr-page-grain: rgba(168, 129, 60, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #d2bc96, #fcf9f2);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Tinta Carmesí — sangre y tinta se secan igual sobre el papel. */
+html[data-reward-theme='tinta_carmesi'] {
+  color-scheme: dark;
+
+  --scr-bg: #14090b;
+  --scr-bg-elevated: #211718;
+  --scr-bg-sunken: #0d0607;
+  --scr-panel-bg: #211718;
+  --scr-panel-hover: #2e2526;
+  --scr-panel-strong: #3c3334;
+  --scr-panel-inset: #100709;
+
+  --scr-border-subtle: rgba(200, 56, 63, .17);
+  --scr-border-strong: rgba(200, 56, 63, .34);
+  --scr-divider: rgba(200, 56, 63, .11);
+
+  --scr-text-primary: #ecebeb;
+  --scr-text-secondary: #a09c9d;
+  --scr-text-muted: #7f7a7b;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #c8383f;
+  --scr-accent-hover: #d1585e;
+  --scr-accent-quiet: #d97479;
+  --scr-accent-contrast: #e19295;
+  --scr-lavender: #e07076;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #e8595f;
+  --scr-danger-soft: rgba(232, 89, 95, .15);
+  --scr-info: #d66a6f;
+  --scr-info-soft: rgba(214, 106, 111, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(8, 4, 4, .48);
+  --scr-shadow-md: 0 16px 44px rgba(8, 4, 4, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(8, 4, 4, .4);
+  --scr-overlay: rgba(15, 7, 8, .74);
+  --scr-scrim: rgba(15, 7, 8, .6);
+
+  --scr-sidebar-bg: #1b1012;
+  --scr-topbar-bg: rgba(25, 14, 16, .86);
+  --scr-nav-bg: rgba(20, 9, 11, .95);
+
+  --scr-page-grain: rgba(200, 56, 63, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #6e2125, #100709);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Manga Studio — papel blanco, tinta negra y nada más. La mesa del mangaka. */
+html[data-reward-theme='manga_studio'] {
+  color-scheme: light;
+
+  --scr-bg: #f7f7f8;
+  --scr-bg-elevated: #eeeeef;
+  --scr-bg-sunken: #fafafa;
+  --scr-panel-bg: #eeeeef;
+  --scr-panel-hover: #e0e0e1;
+  --scr-panel-strong: #d1d1d2;
+  --scr-panel-inset: #f9f9f9;
+
+  --scr-border-subtle: rgba(28, 28, 32, .17);
+  --scr-border-strong: rgba(28, 28, 32, .34);
+  --scr-divider: rgba(28, 28, 32, .11);
+
+  --scr-text-primary: #16161a;
+  --scr-text-secondary: #656568;
+  --scr-text-muted: #6e6e6f;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #1c1c20;
+  --scr-accent-hover: #18181b;
+  --scr-accent-quiet: #141416;
+  --scr-accent-contrast: #0f0f12;
+  --scr-lavender: #5a5a63;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #151518;
+  --scr-info-soft: rgba(21, 21, 24, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(99, 99, 99, .48);
+  --scr-shadow-md: 0 16px 44px rgba(99, 99, 99, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(99, 99, 99, .4);
+  --scr-overlay: rgba(249, 249, 250, .74);
+  --scr-scrim: rgba(249, 249, 250, .6);
+
+  --scr-sidebar-bg: #f2f2f3;
+  --scr-topbar-bg: rgba(242, 242, 243, .86);
+  --scr-nav-bg: rgba(247, 247, 248, .95);
+
+  --scr-page-grain: rgba(28, 28, 32, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #8a8a8c, #f9f9f9);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* El Último Escritor — ceniza, papel quemado y una lámpara que aguanta. */
+html[data-reward-theme='the_last_writer'] {
+  color-scheme: dark;
+
+  --scr-bg: #0d0e0c;
+  --scr-bg-elevated: #1a1b19;
+  --scr-bg-sunken: #080908;
+  --scr-panel-bg: #1a1b19;
+  --scr-panel-hover: #282927;
+  --scr-panel-strong: #353635;
+  --scr-panel-inset: #0a0b0a;
+
+  --scr-border-subtle: rgba(184, 176, 150, .17);
+  --scr-border-strong: rgba(184, 176, 150, .34);
+  --scr-divider: rgba(184, 176, 150, .11);
+
+  --scr-text-primary: #ececec;
+  --scr-text-secondary: #9e9e9e;
+  --scr-text-muted: #7c7d7c;
+  --scr-text-on-accent: #21201b;
+
+  --scr-accent: #b8b096;
+  --scr-accent-hover: #c3bda7;
+  --scr-accent-quiet: #cdc8b6;
+  --scr-accent-contrast: #d8d4c5;
+  --scr-lavender: #8c8570;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #c9a45c;
+  --scr-warning-soft: rgba(201, 164, 92, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #cac4b0;
+  --scr-info-soft: rgba(202, 196, 176, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(5, 6, 5, .48);
+  --scr-shadow-md: 0 16px 44px rgba(5, 6, 5, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(5, 6, 5, .4);
+  --scr-overlay: rgba(10, 11, 9, .74);
+  --scr-scrim: rgba(10, 11, 9, .6);
+
+  --scr-sidebar-bg: #141513;
+  --scr-topbar-bg: rgba(18, 19, 17, .86);
+  --scr-nav-bg: rgba(13, 14, 12, .95);
+
+  --scr-page-grain: rgba(184, 176, 150, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #635f51, #0a0b0a);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Eterno Tinta — tinta azul disolviéndose despacio en agua. */
+html[data-reward-theme='eterno_tinta'] {
+  color-scheme: dark;
+
+  --scr-bg: #0a0f14;
+  --scr-bg-elevated: #171c21;
+  --scr-bg-sunken: #070a0d;
+  --scr-panel-bg: #171c21;
+  --scr-panel-hover: #252a2e;
+  --scr-panel-strong: #33373c;
+  --scr-panel-inset: #080c10;
+
+  --scr-border-subtle: rgba(74, 127, 168, .17);
+  --scr-border-strong: rgba(74, 127, 168, .34);
+  --scr-divider: rgba(74, 127, 168, .11);
+
+  --scr-text-primary: #ebecec;
+  --scr-text-secondary: #9c9fa0;
+  --scr-text-muted: #7a7d7f;
+  --scr-text-on-accent: #0d171e;
+
+  --scr-accent: #4a7fa8;
+  --scr-accent-hover: #6793b6;
+  --scr-accent-quiet: #80a5c2;
+  --scr-accent-contrast: #9bb9cf;
+  --scr-lavender: #7aa8c9;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #5f9ac4;
+  --scr-info-soft: rgba(95, 154, 196, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(4, 6, 8, .48);
+  --scr-shadow-md: 0 16px 44px rgba(4, 6, 8, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(4, 6, 8, .4);
+  --scr-overlay: rgba(8, 11, 15, .74);
+  --scr-scrim: rgba(8, 11, 15, .6);
+
+  --scr-sidebar-bg: #11161b;
+  --scr-topbar-bg: rgba(15, 20, 25, .86);
+  --scr-nav-bg: rgba(10, 15, 20, .95);
+
+  --scr-page-grain: rgba(74, 127, 168, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #2a475e, #080c10);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Residuo Tóxico — verde radiactivo sobre hormigón industrial. Escribe lo que no debería salir de aquí. */
+html[data-reward-theme='toxico'] {
+  color-scheme: dark;
+
+  --scr-bg: #0a0f04;
+  --scr-bg-elevated: #171c12;
+  --scr-bg-sunken: #070a03;
+  --scr-panel-bg: #171c12;
+  --scr-panel-hover: #252a20;
+  --scr-panel-strong: #33372e;
+  --scr-panel-inset: #080c03;
+
+  --scr-border-subtle: rgba(158, 240, 26, .17);
+  --scr-border-strong: rgba(158, 240, 26, .34);
+  --scr-divider: rgba(158, 240, 26, .11);
+
+  --scr-text-primary: #ebeceb;
+  --scr-text-secondary: #9c9f9a;
+  --scr-text-muted: #7a7d77;
+  --scr-text-on-accent: #1c2b05;
+
+  --scr-accent: #9ef01a;
+  --scr-accent-hover: #aef23f;
+  --scr-accent-quiet: #bbf55f;
+  --scr-accent-contrast: #caf781;
+  --scr-lavender: #ccff33;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #9ef01a;
+  --scr-success-soft: rgba(158, 240, 26, .15);
+  --scr-warning: #d4e02c;
+  --scr-warning-soft: rgba(212, 224, 44, .15);
+  --scr-danger: #e04545;
+  --scr-danger-soft: rgba(224, 69, 69, .15);
+  --scr-info: #b6f453;
+  --scr-info-soft: rgba(182, 244, 83, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(4, 6, 2, .48);
+  --scr-shadow-md: 0 16px 44px rgba(4, 6, 2, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(4, 6, 2, .4);
+  --scr-overlay: rgba(8, 11, 3, .74);
+  --scr-scrim: rgba(8, 11, 3, .6);
+
+  --scr-sidebar-bg: #11160c;
+  --scr-topbar-bg: rgba(15, 20, 9, .86);
+  --scr-nav-bg: rgba(10, 15, 4, .95);
+
+  --scr-page-grain: rgba(158, 240, 26, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #54800f, #080c03);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .44;
+  --scr-grain-opacity: .7;
+}
+
+/* Scriptorium Medieval — piedra fría, hierro y la única vela del monasterio. */
+html[data-reward-theme='medieval'] {
+  color-scheme: dark;
+
+  --scr-bg: #1a1611;
+  --scr-bg-elevated: #27231e;
+  --scr-bg-sunken: #110e0b;
+  --scr-panel-bg: #27231e;
+  --scr-panel-hover: #34302c;
+  --scr-panel-strong: #413d39;
+  --scr-panel-inset: #15120e;
+
+  --scr-border-subtle: rgba(166, 124, 61, .17);
+  --scr-border-strong: rgba(166, 124, 61, .34);
+  --scr-divider: rgba(166, 124, 61, .11);
+
+  --scr-text-primary: #edecec;
+  --scr-text-secondary: #a3a19f;
+  --scr-text-muted: #83807e;
+  --scr-text-on-accent: #1e160b;
+
+  --scr-accent: #a67c3d;
+  --scr-accent-hover: #b4915c;
+  --scr-accent-quiet: #c1a377;
+  --scr-accent-contrast: #ceb794;
+  --scr-lavender: #c4a06a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #bc9d6e;
+  --scr-info-soft: rgba(188, 157, 110, .15);
+  --scr-gold: #c9a227;
+  --scr-gold-soft: rgba(201, 162, 39, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(10, 9, 7, .48);
+  --scr-shadow-md: 0 16px 44px rgba(10, 9, 7, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(10, 9, 7, .4);
+  --scr-overlay: rgba(20, 17, 13, .74);
+  --scr-scrim: rgba(20, 17, 13, .6);
+
+  --scr-sidebar-bg: #211d18;
+  --scr-topbar-bg: rgba(31, 27, 22, .86);
+  --scr-nav-bg: rgba(26, 22, 17, .95);
+
+  --scr-page-grain: rgba(166, 124, 61, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #604927, #15120e);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Catedral Gótica — vitral morado, piedra húmeda y bóvedas que no se ven. */
+html[data-reward-theme='gotico'] {
+  color-scheme: dark;
+
+  --scr-bg: #0e0a12;
+  --scr-bg-elevated: #1b171f;
+  --scr-bg-sunken: #09070c;
+  --scr-panel-bg: #1b171f;
+  --scr-panel-hover: #29252c;
+  --scr-panel-strong: #36333a;
+  --scr-panel-inset: #0b080e;
+
+  --scr-border-subtle: rgba(138, 79, 176, .17);
+  --scr-border-strong: rgba(138, 79, 176, .34);
+  --scr-divider: rgba(138, 79, 176, .11);
+
+  --scr-text-primary: #ecebec;
+  --scr-text-secondary: #9e9ca0;
+  --scr-text-muted: #7d7a7e;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #8a4fb0;
+  --scr-accent-hover: #9d6bbd;
+  --scr-accent-quiet: #ad84c8;
+  --scr-accent-contrast: #bf9ed4;
+  --scr-lavender: #b57fd4;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #c04a6a;
+  --scr-danger-soft: rgba(192, 74, 106, .15);
+  --scr-info: #a77bc4;
+  --scr-info-soft: rgba(167, 123, 196, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(6, 4, 7, .48);
+  --scr-shadow-md: 0 16px 44px rgba(6, 4, 7, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(6, 4, 7, .4);
+  --scr-overlay: rgba(11, 8, 14, .74);
+  --scr-scrim: rgba(11, 8, 14, .6);
+
+  --scr-sidebar-bg: #151119;
+  --scr-topbar-bg: rgba(19, 15, 23, .86);
+  --scr-nav-bg: rgba(14, 10, 18, .95);
+
+  --scr-page-grain: rgba(138, 79, 176, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #4c2d61, #0b080e);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .5;
+  --scr-grain-opacity: .7;
+}
+
+/* Noir — blanco, negro y un solo ámbar. La lámpara de la oficina a las tres. */
+html[data-reward-theme='noir'] {
+  color-scheme: dark;
+
+  --scr-bg: #0c0c0d;
+  --scr-bg-elevated: #19191a;
+  --scr-bg-sunken: #080808;
+  --scr-panel-bg: #19191a;
+  --scr-panel-hover: #272728;
+  --scr-panel-strong: #353535;
+  --scr-panel-inset: #0a0a0a;
+
+  --scr-border-subtle: rgba(216, 162, 74, .17);
+  --scr-border-strong: rgba(216, 162, 74, .34);
+  --scr-divider: rgba(216, 162, 74, .11);
+
+  --scr-text-primary: #ececec;
+  --scr-text-secondary: #9e9e9e;
+  --scr-text-muted: #7c7c7c;
+  --scr-text-on-accent: #271d0d;
+
+  --scr-accent: #d8a24a;
+  --scr-accent-hover: #deb167;
+  --scr-accent-quiet: #e4be80;
+  --scr-accent-contrast: #eacc9b;
+  --scr-lavender: #9a9a9e;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d8a24a;
+  --scr-warning-soft: rgba(216, 162, 74, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #e2b977;
+  --scr-info-soft: rgba(226, 185, 119, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(5, 5, 5, .48);
+  --scr-shadow-md: 0 16px 44px rgba(5, 5, 5, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(5, 5, 5, .4);
+  --scr-overlay: rgba(9, 9, 10, .74);
+  --scr-scrim: rgba(9, 9, 10, .6);
+
+  --scr-sidebar-bg: #131314;
+  --scr-topbar-bg: rgba(17, 17, 18, .86);
+  --scr-nav-bg: rgba(12, 12, 13, .95);
+
+  --scr-page-grain: rgba(216, 162, 74, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #72572c, #0a0a0a);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .9;
+}
+
+/* Fosa Abisal — mil metros bajo el agua, donde lo único que brilla lo hace por dentro. */
+html[data-reward-theme='abisal'] {
+  color-scheme: dark;
+
+  --scr-bg: #03121c;
+  --scr-bg-elevated: #111f28;
+  --scr-bg-sunken: #020c12;
+  --scr-panel-bg: #111f28;
+  --scr-panel-hover: #1f2c35;
+  --scr-panel-strong: #2e3a42;
+  --scr-panel-inset: #020e16;
+
+  --scr-border-subtle: rgba(46, 196, 201, .17);
+  --scr-border-strong: rgba(46, 196, 201, .34);
+  --scr-divider: rgba(46, 196, 201, .11);
+
+  --scr-text-primary: #ebeced;
+  --scr-text-secondary: #9aa0a4;
+  --scr-text-muted: #767e84;
+  --scr-text-on-accent: #082324;
+
+  --scr-accent: #2ec4c9;
+  --scr-accent-hover: #4fcdd2;
+  --scr-accent-quiet: #6dd6d9;
+  --scr-accent-contrast: #8cdfe1;
+  --scr-lavender: #6fe3d8;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #2ec4c9;
+  --scr-info-soft: rgba(46, 196, 201, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(1, 7, 11, .48);
+  --scr-shadow-md: 0 16px 44px rgba(1, 7, 11, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(1, 7, 11, .4);
+  --scr-overlay: rgba(2, 14, 21, .74);
+  --scr-scrim: rgba(2, 14, 21, .6);
+
+  --scr-sidebar-bg: #0b1923;
+  --scr-topbar-bg: rgba(8, 23, 33, .86);
+  --scr-nav-bg: rgba(3, 18, 28, .95);
+
+  --scr-page-grain: rgba(46, 196, 201, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #196b73, #020e16);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Obsidiana — roca negra recién enfriada con la grieta todavía encendida. */
+html[data-reward-theme='volcanico'] {
+  color-scheme: dark;
+
+  --scr-bg: #120806;
+  --scr-bg-elevated: #1f1614;
+  --scr-bg-sunken: #0c0504;
+  --scr-panel-bg: #1f1614;
+  --scr-panel-hover: #2c2422;
+  --scr-panel-strong: #3a3230;
+  --scr-panel-inset: #0e0605;
+
+  --scr-border-subtle: rgba(226, 84, 42, .17);
+  --scr-border-strong: rgba(226, 84, 42, .34);
+  --scr-divider: rgba(226, 84, 42, .11);
+
+  --scr-text-primary: #ecebeb;
+  --scr-text-secondary: #a09c9b;
+  --scr-text-muted: #7e7978;
+  --scr-text-on-accent: #290f08;
+
+  --scr-accent: #e2542a;
+  --scr-accent-hover: #e76f4c;
+  --scr-accent-quiet: #eb876a;
+  --scr-accent-contrast: #efa18a;
+  --scr-lavender: #f5894e;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #f0a03c;
+  --scr-warning-soft: rgba(240, 160, 60, .15);
+  --scr-danger: #e2542a;
+  --scr-danger-soft: rgba(226, 84, 42, .15);
+  --scr-info: #e97f5f;
+  --scr-info-soft: rgba(233, 127, 95, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(7, 3, 2, .48);
+  --scr-shadow-md: 0 16px 44px rgba(7, 3, 2, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(7, 3, 2, .4);
+  --scr-overlay: rgba(14, 6, 5, .74);
+  --scr-scrim: rgba(14, 6, 5, .6);
+
+  --scr-sidebar-bg: #190f0d;
+  --scr-topbar-bg: rgba(23, 13, 11, .86);
+  --scr-nav-bg: rgba(18, 8, 6, .95);
+
+  --scr-page-grain: rgba(226, 84, 42, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #7a2e18, #0e0605);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Taberna del Camino — madera, fuego bajo y una historia por cada silla. */
+html[data-reward-theme='taberna'] {
+  color-scheme: dark;
+
+  --scr-bg: #160f09;
+  --scr-bg-elevated: #231c17;
+  --scr-bg-sunken: #0e0a06;
+  --scr-panel-bg: #231c17;
+  --scr-panel-hover: #302a25;
+  --scr-panel-strong: #3d3733;
+  --scr-panel-inset: #120c07;
+
+  --scr-border-subtle: rgba(200, 133, 60, .17);
+  --scr-border-strong: rgba(200, 133, 60, .34);
+  --scr-divider: rgba(200, 133, 60, .11);
+
+  --scr-text-primary: #ececeb;
+  --scr-text-secondary: #a19f9c;
+  --scr-text-muted: #807d7a;
+  --scr-text-on-accent: #24180b;
+
+  --scr-accent: #c8853c;
+  --scr-accent-hover: #d1995b;
+  --scr-accent-quiet: #d9aa77;
+  --scr-accent-contrast: #e1bc94;
+  --scr-lavender: #e0aa66;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #d6a46d;
+  --scr-info-soft: rgba(214, 164, 109, .15);
+  --scr-gold: #d9a441;
+  --scr-gold-soft: rgba(217, 164, 65, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(9, 6, 4, .48);
+  --scr-shadow-md: 0 16px 44px rgba(9, 6, 4, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(9, 6, 4, .4);
+  --scr-overlay: rgba(17, 11, 7, .74);
+  --scr-scrim: rgba(17, 11, 7, .6);
+
+  --scr-sidebar-bg: #1d1610;
+  --scr-topbar-bg: rgba(27, 20, 14, .86);
+  --scr-nav-bg: rgba(22, 15, 9, .95);
+
+  --scr-page-grain: rgba(200, 133, 60, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #6f4a23, #120c07);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Invierno Blanco — luz de nieve por la ventana. Todo callado. */
+html[data-reward-theme='invierno'] {
+  color-scheme: light;
+
+  --scr-bg: #eef3f7;
+  --scr-bg-elevated: #e6eaee;
+  --scr-bg-sunken: #f4f7fa;
+  --scr-panel-bg: #e6eaee;
+  --scr-panel-hover: #d8dce0;
+  --scr-panel-strong: #caced1;
+  --scr-panel-inset: #f1f5f9;
+
+  --scr-border-subtle: rgba(61, 107, 143, .17);
+  --scr-border-strong: rgba(61, 107, 143, .34);
+  --scr-divider: rgba(61, 107, 143, .11);
+
+  --scr-text-primary: #1b2530;
+  --scr-text-secondary: #656d76;
+  --scr-text-muted: #686d72;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #3d6b8f;
+  --scr-accent-hover: #335a78;
+  --scr-accent-quiet: #2b4b64;
+  --scr-accent-contrast: #223b4f;
+  --scr-lavender: #6e93b3;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #4a7fa8;
+  --scr-info-soft: rgba(74, 127, 168, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(95, 97, 99, .48);
+  --scr-shadow-md: 0 16px 44px rgba(95, 97, 99, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(95, 97, 99, .4);
+  --scr-overlay: rgba(242, 246, 249, .74);
+  --scr-scrim: rgba(242, 246, 249, .6);
+
+  --scr-sidebar-bg: #e9eef2;
+  --scr-topbar-bg: rgba(233, 238, 242, .86);
+  --scr-nav-bg: rgba(238, 243, 247, .95);
+
+  --scr-page-grain: rgba(61, 107, 143, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #96afc3, #f1f5f9);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Desierto Alto — arena, terracota y un cielo blanqueado por el sol. */
+html[data-reward-theme='desierto'] {
+  color-scheme: light;
+
+  --scr-bg: #f5ede0;
+  --scr-bg-elevated: #ece5d8;
+  --scr-bg-sunken: #f9f3eb;
+  --scr-panel-bg: #ece5d8;
+  --scr-panel-hover: #ded7cb;
+  --scr-panel-strong: #d0cabe;
+  --scr-panel-inset: #f7f1e6;
+
+  --scr-border-subtle: rgba(168, 90, 50, .17);
+  --scr-border-strong: rgba(168, 90, 50, .34);
+  --scr-divider: rgba(168, 90, 50, .11);
+
+  --scr-text-primary: #2e2318;
+  --scr-text-secondary: #71675c;
+  --scr-text-muted: #706a61;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #a85a32;
+  --scr-accent-hover: #8d4c2a;
+  --scr-accent-quiet: #763f23;
+  --scr-accent-contrast: #5c321c;
+  --scr-lavender: #c4855a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #c98b3c;
+  --scr-warning-soft: rgba(201, 139, 60, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #7e4426;
+  --scr-info-soft: rgba(126, 68, 38, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(98, 95, 90, .48);
+  --scr-shadow-md: 0 16px 44px rgba(98, 95, 90, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(98, 95, 90, .4);
+  --scr-overlay: rgba(248, 242, 232, .74);
+  --scr-scrim: rgba(248, 242, 232, .6);
+
+  --scr-sidebar-bg: #f0e8dc;
+  --scr-topbar-bg: rgba(240, 232, 220, .86);
+  --scr-nav-bg: rgba(245, 237, 224, .95);
+
+  --scr-page-grain: rgba(168, 90, 50, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #cfa489, #f7f1e6);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Máquina de Escribir — acero gris, cinta roja y el ruido que ya no hace. */
+html[data-reward-theme='maquina'] {
+  color-scheme: dark;
+
+  --scr-bg: #17181a;
+  --scr-bg-elevated: #242527;
+  --scr-bg-sunken: #0f1011;
+  --scr-panel-bg: #242527;
+  --scr-panel-hover: #313234;
+  --scr-panel-strong: #3e3f41;
+  --scr-panel-inset: #121315;
+
+  --scr-border-subtle: rgba(193, 53, 47, .17);
+  --scr-border-strong: rgba(193, 53, 47, .34);
+  --scr-divider: rgba(193, 53, 47, .11);
+
+  --scr-text-primary: #eceded;
+  --scr-text-secondary: #a1a2a3;
+  --scr-text-muted: #818283;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #c1352f;
+  --scr-accent-hover: #cb5550;
+  --scr-accent-quiet: #d4726d;
+  --scr-accent-contrast: #dd908d;
+  --scr-lavender: #8e9095;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #c1352f;
+  --scr-danger-soft: rgba(193, 53, 47, .15);
+  --scr-info: #d16863;
+  --scr-info-soft: rgba(209, 104, 99, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(9, 10, 10, .48);
+  --scr-shadow-md: 0 16px 44px rgba(9, 10, 10, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(9, 10, 10, .4);
+  --scr-overlay: rgba(17, 18, 20, .74);
+  --scr-scrim: rgba(17, 18, 20, .6);
+
+  --scr-sidebar-bg: #1e1f21;
+  --scr-topbar-bg: rgba(28, 29, 31, .86);
+  --scr-nav-bg: rgba(23, 24, 26, .95);
+
+  --scr-page-grain: rgba(193, 53, 47, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #6c2725, #121315);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .85;
+}
+
+/* Cinta Gastada — magenta y verde desalineados. La grabación que nadie recuerda haber hecho. */
+html[data-reward-theme='vhs'] {
+  color-scheme: dark;
+
+  --scr-bg: #0d0716;
+  --scr-bg-elevated: #1a1523;
+  --scr-bg-sunken: #08050e;
+  --scr-panel-bg: #1a1523;
+  --scr-panel-hover: #282330;
+  --scr-panel-strong: #35313d;
+  --scr-panel-inset: #0a0612;
+
+  --scr-border-subtle: rgba(255, 46, 136, .17);
+  --scr-border-strong: rgba(255, 46, 136, .34);
+  --scr-divider: rgba(255, 46, 136, .11);
+
+  --scr-text-primary: #ecebec;
+  --scr-text-secondary: #9e9ba1;
+  --scr-text-muted: #7c7980;
+  --scr-text-on-accent: #2e0818;
+
+  --scr-accent: #ff2e88;
+  --scr-accent-hover: #ff4f9b;
+  --scr-accent-quiet: #ff6dac;
+  --scr-accent-contrast: #ff8cbe;
+  --scr-lavender: #2ee6c8;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #2ee6c8;
+  --scr-info-soft: rgba(46, 230, 200, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(5, 3, 9, .48);
+  --scr-shadow-md: 0 16px 44px rgba(5, 3, 9, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(5, 3, 9, .4);
+  --scr-overlay: rgba(10, 5, 17, .74);
+  --scr-scrim: rgba(10, 5, 17, .6);
+
+  --scr-sidebar-bg: #140e1d;
+  --scr-topbar-bg: rgba(18, 12, 27, .86);
+  --scr-nav-bg: rgba(13, 7, 22, .95);
+
+  --scr-page-grain: rgba(255, 46, 136, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #861b4f, #0a0612);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .5;
+  --scr-grain-opacity: .7;
+}
+
+/* Oráculo — pan de oro sobre índigo. Lo que escribas aquí ya estaba escrito. */
+html[data-reward-theme='oraculo'] {
+  color-scheme: dark;
+
+  --scr-bg: #0c0a1e;
+  --scr-bg-elevated: #19172a;
+  --scr-bg-sunken: #080714;
+  --scr-panel-bg: #19172a;
+  --scr-panel-hover: #272537;
+  --scr-panel-strong: #353344;
+  --scr-panel-inset: #0a0818;
+
+  --scr-border-subtle: rgba(212, 178, 84, .17);
+  --scr-border-strong: rgba(212, 178, 84, .34);
+  --scr-divider: rgba(212, 178, 84, .11);
+
+  --scr-text-primary: #ecebed;
+  --scr-text-secondary: #9e9ca5;
+  --scr-text-muted: #7c7a85;
+  --scr-text-on-accent: #26200f;
+
+  --scr-accent: #d4b254;
+  --scr-accent-hover: #dbbe6f;
+  --scr-accent-quiet: #e1c987;
+  --scr-accent-contrast: #e7d5a1;
+  --scr-lavender: #8f7fd6;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #dfc57f;
+  --scr-info-soft: rgba(223, 197, 127, .15);
+  --scr-gold: #e0c26a;
+  --scr-gold-soft: rgba(224, 194, 106, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(5, 4, 12, .48);
+  --scr-shadow-md: 0 16px 44px rgba(5, 4, 12, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(5, 4, 12, .4);
+  --scr-overlay: rgba(9, 8, 23, .74);
+  --scr-scrim: rgba(9, 8, 23, .6);
+
+  --scr-sidebar-bg: #131125;
+  --scr-topbar-bg: rgba(17, 15, 35, .86);
+  --scr-nav-bg: rgba(12, 10, 30, .95);
+
+  --scr-page-grain: rgba(212, 178, 84, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #705e39, #0a0818);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .48;
+  --scr-grain-opacity: .7;
+}
+
+/* Jardín Botánico — invernadero al mediodía, verde y cristal. */
+html[data-reward-theme='jardin'] {
+  color-scheme: light;
+
+  --scr-bg: #f4f7f0;
+  --scr-bg-elevated: #ebeee8;
+  --scr-bg-sunken: #f8faf5;
+  --scr-panel-bg: #ebeee8;
+  --scr-panel-hover: #dde0da;
+  --scr-panel-strong: #cfd1cc;
+  --scr-panel-inset: #f6f9f3;
+
+  --scr-border-subtle: rgba(74, 124, 63, .17);
+  --scr-border-strong: rgba(74, 124, 63, .34);
+  --scr-divider: rgba(74, 124, 63, .11);
+
+  --scr-text-primary: #1f2a1c;
+  --scr-text-secondary: #6a7266;
+  --scr-text-muted: #6b7069;
+  --scr-text-on-accent: #ffffff;
+
+  --scr-accent: #4a7c3f;
+  --scr-accent-hover: #3e6835;
+  --scr-accent-quiet: #34572c;
+  --scr-accent-contrast: #294423;
+  --scr-lavender: #7aa06c;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #4a7c3f;
+  --scr-success-soft: rgba(74, 124, 63, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #385d2f;
+  --scr-info-soft: rgba(56, 93, 47, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(98, 99, 96, .48);
+  --scr-shadow-md: 0 16px 44px rgba(98, 99, 96, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(98, 99, 96, .4);
+  --scr-overlay: rgba(247, 249, 244, .74);
+  --scr-scrim: rgba(247, 249, 244, .6);
+
+  --scr-sidebar-bg: #eff2eb;
+  --scr-topbar-bg: rgba(239, 242, 235, .86);
+  --scr-nav-bg: rgba(244, 247, 240, .95);
+
+  --scr-page-grain: rgba(74, 124, 63, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #9fba98, #f6f9f3);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Vagón Nocturno — verde inglés y latón. Escribes mientras el mundo pasa por la ventana. */
+html[data-reward-theme='ferrovia'] {
+  color-scheme: dark;
+
+  --scr-bg: #101613;
+  --scr-bg-elevated: #1d2320;
+  --scr-bg-sunken: #0a0e0c;
+  --scr-panel-bg: #1d2320;
+  --scr-panel-hover: #2b302d;
+  --scr-panel-strong: #383d3b;
+  --scr-panel-inset: #0d120f;
+
+  --scr-border-subtle: rgba(201, 169, 97, .17);
+  --scr-border-strong: rgba(201, 169, 97, .34);
+  --scr-divider: rgba(201, 169, 97, .11);
+
+  --scr-text-primary: #ececec;
+  --scr-text-secondary: #9fa1a0;
+  --scr-text-muted: #7e807f;
+  --scr-text-on-accent: #241e11;
+
+  --scr-accent: #c9a961;
+  --scr-accent-hover: #d2b77a;
+  --scr-accent-quiet: #d9c390;
+  --scr-accent-contrast: #e1d0a8;
+  --scr-lavender: #5f8f7a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #d9ad55;
+  --scr-warning-soft: rgba(217, 173, 85, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #d7bf89;
+  --scr-info-soft: rgba(215, 191, 137, .15);
+  --scr-gold: #d4b877;
+  --scr-gold-soft: rgba(212, 184, 119, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(6, 9, 8, .48);
+  --scr-shadow-md: 0 16px 44px rgba(6, 9, 8, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(6, 9, 8, .4);
+  --scr-overlay: rgba(12, 17, 14, .74);
+  --scr-scrim: rgba(12, 17, 14, .6);
+
+  --scr-sidebar-bg: #171d1a;
+  --scr-topbar-bg: rgba(21, 27, 24, .86);
+  --scr-nav-bg: rgba(16, 22, 19, .95);
+
+  --scr-page-grain: rgba(201, 169, 97, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #6d603a, #0d120f);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .7;
+}
+
+/* Osario — hueso, ceniza y la calma de lo que ya no tiene prisa. */
+html[data-reward-theme='osario'] {
+  color-scheme: dark;
+
+  --scr-bg: #141310;
+  --scr-bg-elevated: #21201d;
+  --scr-bg-sunken: #0d0c0a;
+  --scr-panel-bg: #21201d;
+  --scr-panel-hover: #2e2d2b;
+  --scr-panel-strong: #3c3b38;
+  --scr-panel-inset: #100f0d;
+
+  --scr-border-subtle: rgba(196, 189, 168, .17);
+  --scr-border-strong: rgba(196, 189, 168, .34);
+  --scr-divider: rgba(196, 189, 168, .11);
+
+  --scr-text-primary: #ececec;
+  --scr-text-secondary: #a0a09f;
+  --scr-text-muted: #7f7f7e;
+  --scr-text-on-accent: #23221e;
+
+  --scr-accent: #c4bda8;
+  --scr-accent-hover: #cdc8b6;
+  --scr-accent-quiet: #d6d1c2;
+  --scr-accent-contrast: #dfdbcf;
+  --scr-lavender: #8f897a;
+
+  --scr-violet-soft: color-mix(in srgb, var(--scr-accent) 13%, transparent);
+  --scr-violet-soft-hover: color-mix(in srgb, var(--scr-accent) 21%, transparent);
+  --scr-violet-strong: color-mix(in srgb, var(--scr-accent) 32%, transparent);
+  --scr-violet-glow: color-mix(in srgb, var(--scr-accent) 22%, transparent);
+
+  --scr-success: #6fc98a;
+  --scr-success-soft: rgba(111, 201, 138, .15);
+  --scr-warning: #b8a373;
+  --scr-warning-soft: rgba(184, 163, 115, .15);
+  --scr-danger: #dd6b6b;
+  --scr-danger-soft: rgba(221, 107, 107, .15);
+  --scr-info: #d3cebe;
+  --scr-info-soft: rgba(211, 206, 190, .15);
+  --scr-gold: #d3b165;
+  --scr-gold-soft: rgba(211, 177, 101, .15);
+
+  --scr-shadow-sm: 0 1px 2px rgba(8, 8, 6, .48);
+  --scr-shadow-md: 0 16px 44px rgba(8, 8, 6, .28);
+  --scr-shadow-lg: 0 20px 52px rgba(8, 8, 6, .4);
+  --scr-overlay: rgba(15, 14, 12, .74);
+  --scr-scrim: rgba(15, 14, 12, .6);
+
+  --scr-sidebar-bg: #1b1a17;
+  --scr-topbar-bg: rgba(25, 24, 21, .86);
+  --scr-nav-bg: rgba(20, 19, 16, .95);
+
+  --scr-page-grain: rgba(196, 189, 168, .03);
+  --scr-cover-fallback: linear-gradient(155deg, #6c685c, #100f0d);
+  --scr-surface-glass: color-mix(in srgb, var(--scr-panel-bg) 88%, transparent);
+  --scr-surface-glass-strong: color-mix(in srgb, var(--scr-panel-bg) 95%, transparent);
+  --scr-ornament-opacity: .36;
+  --scr-grain-opacity: .8;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CRISTAL EN PANTALLA TÁCTIL
+
+   Va al final a propósito. Los bloques de tema declaran las superficies de
+   cristal con `html[data-theme='…']` y `html[data-reward-theme='…']`, que
+   tienen especificidad (0,1,1); una media query no aporta especificidad, así
+   que `:root` sola perdería. Se repiten aquí los mismos selectores en forma
+   genérica para empatar y ganar por orden de aparición.
+
+   Sin desenfoque, ese 3–14 % de transparencia deja pasar un fantasma del
+   contenido que se lee como suciedad, no como cristal. Por eso las
+   superficies pasan a sólidas en el mismo gesto.
+   ═══════════════════════════════════════════════════════════════════ */
+/* Colección Premium: la firma estructural vive en reward-theme-identity.scss. */
+html[data-reward-theme='aurora_vellum'] {
+  color-scheme: dark;
+  --scr-bg:#071315;--scr-bg-elevated:#0d2021;--scr-bg-sunken:#030a0c;
+  --scr-panel-bg:#102729;--scr-panel-hover:#173538;--scr-panel-strong:#214449;--scr-panel-inset:#071113;
+  --scr-border-subtle:rgba(98,231,197,.2);--scr-border-strong:rgba(200,167,255,.46);--scr-divider:rgba(98,231,197,.12);
+  --scr-text-primary:#f5f4ed;--scr-text-secondary:#d1dedb;--scr-text-muted:#b5c5c1;--scr-text-on-accent:#071315;
+  --scr-primary:#62e7c5;--scr-accent:#c8a7ff;--scr-accent-hover:#d4baff;--scr-accent-quiet:#9cefd8;--scr-accent-contrast:#f0e8ff;
+  --scr-warning:#efc273;--scr-danger:#ff7e8a;--scr-success:#70e3ab;--scr-info:#72cfe9;--scr-gold:#efc273;
+  --scr-sidebar-bg:rgba(6,20,22,.9);--scr-topbar-bg:rgba(9,29,31,.82);--scr-nav-bg:rgba(5,17,19,.94);
+  --scr-shadow-md:0 18px 48px rgba(19,118,108,.22);--scr-shadow-lg:0 28px 74px rgba(105,62,170,.24);
+}
+
+html[data-reward-theme='eclipse_codex'] {
+  color-scheme: dark;
+  --scr-bg:#08070a;--scr-bg-elevated:#151119;--scr-bg-sunken:#020203;
+  --scr-panel-bg:#17131b;--scr-panel-hover:#241c27;--scr-panel-strong:#302536;--scr-panel-inset:#09070b;
+  --scr-border-subtle:rgba(240,195,108,.21);--scr-border-strong:rgba(240,195,108,.55);--scr-divider:rgba(240,195,108,.13);
+  --scr-text-primary:#f4eee6;--scr-text-secondary:#d8cec1;--scr-text-muted:#b7aa9a;--scr-text-on-accent:#100b05;
+  --scr-primary:#9c7ad9;--scr-accent:#f0c36c;--scr-accent-hover:#f7d494;--scr-accent-quiet:#c89ce9;--scr-accent-contrast:#fff1cf;
+  --scr-warning:#f0c36c;--scr-danger:#da6570;--scr-success:#80c999;--scr-info:#a99ae0;--scr-gold:#f0c36c;
+  --scr-sidebar-bg:rgba(8,6,10,.94);--scr-topbar-bg:rgba(18,13,21,.9);--scr-nav-bg:rgba(7,5,9,.96);
+  --scr-shadow-md:0 20px 60px rgba(0,0,0,.58);--scr-shadow-lg:0 0 0 1px rgba(240,195,108,.16),0 36px 90px rgba(0,0,0,.68);
+}
+
+html[data-reward-theme='metropolis_nocturne'] {
+  color-scheme: dark;
+  --scr-bg:#050a12;--scr-bg-elevated:#091424;--scr-bg-sunken:#02050a;
+  --scr-panel-bg:#0b1728;--scr-panel-hover:#10243b;--scr-panel-strong:#15324d;--scr-panel-inset:#040a12;
+  --scr-border-subtle:rgba(66,232,255,.2);--scr-border-strong:rgba(255,77,184,.5);--scr-divider:rgba(66,232,255,.12);
+  --scr-text-primary:#eef5ff;--scr-text-secondary:#c7d6e8;--scr-text-muted:#9fb1c7;--scr-text-on-accent:#02070c;
+  --scr-primary:#ff4db8;--scr-accent:#42e8ff;--scr-accent-hover:#7df0ff;--scr-accent-quiet:#ff86ce;--scr-accent-contrast:#c9f9ff;
+  --scr-warning:#ffd166;--scr-danger:#ff5d72;--scr-success:#51e0a1;--scr-info:#42e8ff;--scr-gold:#ffd166;
+  --scr-sidebar-bg:rgba(3,10,20,.94);--scr-topbar-bg:rgba(5,17,31,.88);--scr-nav-bg:rgba(2,8,16,.97);
+  --scr-shadow-md:10px 14px 0 rgba(255,77,184,.08),-8px -8px 0 rgba(66,232,255,.06);--scr-shadow-lg:16px 22px 0 rgba(255,77,184,.1),-12px -12px 0 rgba(66,232,255,.08);
+}
+
+html[data-reward-theme='archivo_viviente'] {
+  color-scheme: dark;
+  --scr-bg:#0b0c0a;--scr-bg-elevated:#171810;--scr-bg-sunken:#050604;
+  --scr-panel-bg:#1a1b12;--scr-panel-hover:#27281b;--scr-panel-strong:#343624;--scr-panel-inset:#0c0d08;
+  --scr-border-subtle:rgba(152,214,164,.22);--scr-border-strong:rgba(212,184,102,.52);--scr-divider:rgba(212,184,102,.13);
+  --scr-text-primary:#f4efd9;--scr-text-secondary:#d8d0b2;--scr-text-muted:#b8ae91;--scr-text-on-accent:#0c100a;
+  --scr-primary:#98d6a4;--scr-accent:#d4b866;--scr-accent-hover:#e1ca87;--scr-accent-quiet:#b4dfb8;--scr-accent-contrast:#fff0bd;
+  --scr-warning:#d4b866;--scr-danger:#d46c65;--scr-success:#98d6a4;--scr-info:#a5c7a7;--scr-gold:#d4b866;
+  --scr-sidebar-bg:rgba(11,12,8,.94);--scr-topbar-bg:rgba(23,24,16,.88);--scr-nav-bg:rgba(9,10,7,.97);
+  --scr-shadow-md:0 18px 50px rgba(21,40,20,.42);--scr-shadow-lg:0 30px 80px rgba(21,40,20,.52);
+}
+
+html[data-reward-theme='halloween_coven'] {
+  color-scheme: dark;
+  --scr-bg:#120b18;--scr-bg-elevated:#1b1022;--scr-bg-sunken:#0b0710;
+  --scr-panel-bg:#21152a;--scr-panel-hover:#2d1c38;--scr-panel-strong:#392444;--scr-panel-inset:#120c17;
+  --scr-border-subtle:rgba(201,153,225,.2);--scr-border-strong:rgba(242,190,123,.48);--scr-divider:rgba(201,153,225,.12);
+  --scr-text-primary:#f7effa;--scr-text-secondary:#d9c9e1;--scr-text-muted:#b8a6c2;--scr-text-on-accent:#180f1e;
+  --scr-primary:#c899e1;--scr-accent:#f2be7b;--scr-accent-hover:#ffd49b;--scr-accent-quiet:#ddafe8;--scr-accent-contrast:#fff0d6;
+  --scr-warning:#f2be7b;--scr-danger:#e98291;--scr-success:#94d5b5;--scr-info:#a9cde8;--scr-gold:#f2be7b;
+  --scr-sidebar-bg:rgba(17,10,23,.94);--scr-topbar-bg:rgba(27,16,34,.88);--scr-nav-bg:rgba(13,8,18,.96);
+  --scr-shadow-md:0 18px 50px rgba(10,5,15,.4);--scr-shadow-lg:0 28px 72px rgba(17,8,25,.52);
+}
+
+html[data-reward-theme='halloween_moonlit'] {
+  color-scheme: dark;
+  --scr-bg:#0c0a18;--scr-bg-elevated:#151329;--scr-bg-sunken:#070610;
+  --scr-panel-bg:#1a1830;--scr-panel-hover:#242140;--scr-panel-strong:#302a50;--scr-panel-inset:#0d0c1a;
+  --scr-border-subtle:rgba(172,155,255,.22);--scr-border-strong:rgba(197,167,245,.5);--scr-divider:rgba(172,155,255,.13);
+  --scr-text-primary:#f3f0ff;--scr-text-secondary:#d2cbea;--scr-text-muted:#b4aacb;--scr-text-on-accent:#100d20;
+  --scr-primary:#9d8bea;--scr-accent:#c5a7f5;--scr-accent-hover:#d7c2ff;--scr-accent-quiet:#b7a9f4;--scr-accent-contrast:#eee8ff;
+  --scr-warning:#efc273;--scr-danger:#ee8297;--scr-success:#81d5bb;--scr-info:#9cc7f2;--scr-gold:#efc273;
+  --scr-sidebar-bg:rgba(12,10,24,.94);--scr-topbar-bg:rgba(21,19,41,.88);--scr-nav-bg:rgba(8,7,17,.96);
+  --scr-shadow-md:0 18px 52px rgba(5,4,14,.46);--scr-shadow-lg:0 30px 80px rgba(6,4,18,.6);
+}
+
+@media (pointer: coarse) {
+  :root,
+  html[data-theme],
+  html[data-reward-theme] {
+    --scr-glass-blur: none;
+    --scr-glass-blur-soft: none;
+    --scr-surface-glass: var(--scr-panel-bg);
+    --scr-surface-glass-strong: var(--scr-panel-bg);
+  }
+}

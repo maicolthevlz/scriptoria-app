@@ -1,0 +1,67 @@
+<ion-content [fullscreen]="true" class="welcome-content">
+<div class="welcome-shell">
+  <section class="welcome-copy">
+    <header>
+      <app-scriptoria-brand variant="horizontal" [size]="48" />
+      <span class="private-studio">{{ tr('Estudio privado') }}</span>
+    </header>
+    <app-language-picker />
+
+    <div class="welcome-intro">
+      <p class="eyebrow">{{ tr('Tu historia merece un lugar propio') }}</p>
+      <h1>{{ tr('Escribe el mundo que solo tú puedes imaginar.') }}</h1>
+      <p class="lead">
+        
+        {{ tr('Planea, escribe y termina tus historias en un estudio narrativo construido para mantenerte cerca de la obra.') }}
+      </p>
+      <p class="language-suggestion">{{ tr('{p0} {p1}. Puedes cambiarlo después, sin interrumpir el registro.', {p0: (i18n.t('onboarding.languageSuggestion')), p1: (i18n.displayWritingLanguage(suggestedLocale))}) }}</p>
+
+      <ol class="story-cycle" [attr.aria-label]="tr('Flujo de Scriptoria')">
+        <li>
+          <span>01</span>
+          <strong>{{ tr('Escribe') }}</strong>
+          <small>{{ tr('Encuentra el foco y continúa donde quedaste.') }}</small>
+        </li>
+        <li>
+          <span>02</span>
+          <strong>{{ tr('Revisa') }}</strong>
+          <small>{{ tr('Convierte borradores en capítulos terminados.') }}</small>
+        </li>
+        <li>
+          <span>03</span>
+          <strong>{{ tr('Progresa') }}</strong>
+          <small>{{ tr('Construye constancia y contempla tu trayectoria.') }}</small>
+        </li>
+      </ol>
+
+      <div class="welcome-actions">
+        <button type="button" class="primary-action" (click)="register()">
+          
+          {{ tr('Crear mi estudio') }}
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="secondary-action" (click)="login()">
+          
+          {{ tr('Ya tengo una cuenta') }}
+        </button>
+      </div>
+
+      <p class="privacy-note">
+        
+        {{ tr('Tus proyectos son privados. Tú decides qué historia contar.') }}
+      </p>
+    </div>
+  </section>
+
+  <figure class="welcome-art">
+    <app-visual-asset assetKey="welcomeHero" [priority]="true" />
+    <div class="art-vignette" aria-hidden="true"></div>
+
+    <figcaption>
+      <span>{{ tr('La estrella guía') }}</span>
+      <p>{{ tr('Una obra no se termina de una vez. Se termina volviendo a ella.') }}</p>
+    </figcaption>
+  </figure>
+</div>
+</ion-content>

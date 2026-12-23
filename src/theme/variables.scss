@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════════════
+   SCRIPTORIA — TYPEFACES
+
+   Self-hosted through @fontsource: no request ever leaves the device,
+   which keeps the app working offline and keeps what a person writes
+   away from a font CDN's logs.
+
+   Variable fonts on purpose: one file carries the whole weight axis,
+   so the interface can use 400/500/600/700 for the price of a single
+   download instead of four. Each file is subset with `unicode-range`,
+   so a Spanish user never downloads Cyrillic or Greek.
+
+   Both families are SIL Open Font License 1.1 — commercial use and
+   redistribution inside Scriptoria are permitted.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* UI — product chrome. Weight axis 200–800. */
+@import '@fontsource-variable/manrope/wght.css';
+
+/* EDITORIAL / WRITING — the work itself. Italic matters in a writing
+   app, so the italic axis is loaded too. */
+@import '@fontsource-variable/literata/wght.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+
+/* BRAND — the wordmark only. A single weight, Latin only: it renders
+   exactly one word. */
+@import '@fontsource/cinzel/latin-600.css';
+
+/* Order matters: tokens define the custom properties every layer below
+   consumes, so it has to land first. */
+@import './tokens.scss';
+@import './reward-theme-identity.scss';
+@import './responsive.scss';
+@import './atmosphere.scss';
+@import './motion.scss';
+@import './system-surfaces.scss';
+@import './halloween-event.scss';

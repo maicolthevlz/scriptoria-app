@@ -1,0 +1,288 @@
+/*
+ * Jerarquía visual de temas equipables.
+ *
+ * Los colores siguen en tokens.scss. Aquí la rareza cambia composición de UI:
+ * superficies, profundidad, navegación, bordes y voz tipográfica. Los selectores
+ * están deliberadamente limitados a superficies conocidas para no alterar el
+ * editor ni la geometría funcional de formularios.
+ */
+
+html[data-reward-theme-rarity='UNCOMMON'] {
+  --scr-theme-surface-lift: 0 8px 24px color-mix(in srgb, var(--scr-accent) 7%, transparent);
+}
+
+html[data-reward-theme-rarity='RARE'] {
+  --scr-theme-surface-lift: 0 12px 34px color-mix(in srgb, var(--scr-accent) 12%, transparent);
+  --scr-theme-edge: color-mix(in srgb, var(--scr-accent) 48%, var(--scr-border-subtle));
+}
+
+html[data-reward-theme-rarity='EPIC'] {
+  --scr-theme-surface-lift: 0 18px 52px color-mix(in srgb, var(--scr-accent) 18%, transparent);
+  --scr-theme-edge: color-mix(in srgb, var(--scr-accent) 64%, var(--scr-border-subtle));
+  --scr-theme-light: radial-gradient(circle at 18% 0,color-mix(in srgb,var(--scr-accent) 12%,transparent),transparent 42%);
+}
+
+html[data-reward-theme-rarity='LEGENDARY'],
+html[data-reward-theme-rarity='MYTHIC'] {
+  --scr-theme-surface-lift: var(--scr-shadow-lg);
+  --scr-theme-edge: color-mix(in srgb, var(--scr-gold) 72%, var(--scr-border-strong));
+  --scr-theme-light: radial-gradient(circle at 16% -10%,color-mix(in srgb,var(--scr-accent) 19%,transparent),transparent 44%);
+}
+
+html[data-reward-theme-rarity='RARE'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card),
+html[data-reward-theme-rarity='EPIC'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card),
+html[data-reward-theme-rarity='LEGENDARY'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card),
+html[data-reward-theme-rarity='MYTHIC'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) {
+  border-color: var(--scr-theme-edge, var(--scr-border-subtle));
+  box-shadow: var(--scr-theme-surface-lift, var(--scr-shadow-sm));
+}
+
+html[data-reward-theme-rarity='EPIC'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card),
+html[data-reward-theme-rarity='LEGENDARY'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card),
+html[data-reward-theme-rarity='MYTHIC'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) {
+  background-image: var(--scr-theme-light);
+  background-color: var(--scr-panel-bg);
+}
+
+html[data-reward-theme-rarity='LEGENDARY'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav),
+html[data-reward-theme-rarity='MYTHIC'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav) {
+  border-color: color-mix(in srgb,var(--scr-gold) 54%,var(--scr-border-subtle));
+  box-shadow: 0 0 36px color-mix(in srgb,var(--scr-accent) 10%,transparent);
+}
+
+/* Santuario: arquitectura de catedral, arcos altos y luz cálida. */
+html[data-reward-theme='santuario_celestial'] {
+  --scr-radius-md: 18px 18px 9px 9px;
+  --scr-radius-lg: 30px 30px 14px 14px;
+  --scr-heading-font: 'Cinzel', Georgia, serif;
+}
+html[data-reward-theme='santuario_celestial'] :where(h1,h2,.scr-heading) { letter-spacing:.075em;text-transform:uppercase }
+html[data-reward-theme='santuario_celestial'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { border-width:1px 1px 3px;background-image:linear-gradient(155deg,rgba(255,255,255,.74),transparent 36%),radial-gradient(ellipse at 50% 110%,rgba(205,161,82,.18),transparent 52%) }
+
+/* The Last Writer: manuscrito terminal, seco, editorial y asimétrico. */
+html[data-reward-theme='the_last_writer'] {
+  --scr-radius-sm: 1px;
+  --scr-radius-md: 2px;
+  --scr-radius-lg: 3px;
+  --scr-heading-font: 'Literata Variable', Georgia, serif;
+}
+html[data-reward-theme='the_last_writer'] :where(h1,h2,.scr-heading) { font-style:italic;font-weight:500;letter-spacing:.015em }
+html[data-reward-theme='the_last_writer'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { border-width:0 0 0 3px;background-image:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--scr-accent) 5%,transparent) 28px 29px) }
+html[data-reward-theme='the_last_writer'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav) { border-style:double }
+
+/* Oráculo: geometría art déco, diagonales y simetría ritual. */
+html[data-reward-theme='oraculo'] {
+  --scr-radius-sm: 2px 9px;
+  --scr-radius-md: 3px 16px;
+  --scr-radius-lg: 4px 26px;
+  --scr-heading-font: 'Cinzel', Georgia, serif;
+}
+html[data-reward-theme='oraculo'] :where(h1,h2,.scr-heading) { letter-spacing:.11em;text-transform:uppercase }
+html[data-reward-theme='oraculo'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { outline:1px solid color-mix(in srgb,var(--scr-gold) 18%,transparent);outline-offset:-5px;background-image:linear-gradient(135deg,color-mix(in srgb,var(--scr-gold) 10%,transparent),transparent 24% 76%,color-mix(in srgb,var(--scr-accent) 12%,transparent)) }
+html[data-reward-theme='oraculo'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav) { background-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--scr-gold) 13%,transparent),transparent) }
+
+/* Eterno de la Tinta: negro absoluto, doble filete y centro de gravedad dorado. */
+html[data-reward-theme='eterno_tinta'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { border:1px double var(--scr-gold);box-shadow:inset 0 0 0 4px var(--scr-bg),0 22px 64px rgba(0,0,0,.62);background-image:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--scr-gold) 13%,transparent),transparent 38%) }
+html[data-reward-theme='eterno_tinta'] :where(h1,h2,.scr-heading) { font-family:var(--scr-font-display);letter-spacing:.13em }
+
+/* Premium épico: cristal editorial y aurora. */
+html[data-reward-theme='aurora_vellum'] {
+  --scr-font-body: var(--scr-font-ui);
+  --scr-font-reading: 'Literata Variable', Georgia, serif;
+  --scr-heading-font: 'Literata Variable', Georgia, serif;
+  --scr-radius-sm: 10px;
+  --scr-radius-lg: 24px;
+  --scr-surface-glass: color-mix(in srgb,var(--scr-panel-bg) 76%,transparent);
+  --scr-surface-glass-strong: color-mix(in srgb,var(--scr-panel-bg) 86%,transparent);
+  --scr-theme-control-radius: 11px;
+  --scr-theme-surface-treatment: linear-gradient(128deg,color-mix(in srgb,var(--scr-primary) 13%,transparent),transparent 35%,color-mix(in srgb,var(--scr-accent) 12%,transparent));
+  --scr-theme-editor-canvas: #0b1d1f;
+  --scr-theme-focus-canvas: #061012;
+  --scr-theme-chrome-treatment: linear-gradient(110deg,color-mix(in srgb,var(--scr-primary) 11%,var(--scr-sidebar-bg)),var(--scr-sidebar-bg) 54%,color-mix(in srgb,var(--scr-accent) 8%,var(--scr-sidebar-bg)));
+  --scr-atmosphere-glow: rgba(98,231,197,.16);
+  --scr-atmosphere-glow-secondary: rgba(200,167,255,.12);
+  --scr-ornament-opacity: .22;
+  --scr-atmosphere-canvas: radial-gradient(62% 48% at 14% 4%,rgba(98,231,197,.17),transparent 68%),radial-gradient(54% 46% at 88% 16%,rgba(200,167,255,.13),transparent 72%),linear-gradient(148deg,#061213 0%,#092329 48%,#07151d 100%);
+  --scr-grain-image: radial-gradient(circle at 20% 22%,rgba(230,255,248,.44) 0 1px,transparent 1.5px),radial-gradient(circle at 76% 58%,rgba(200,167,255,.34) 0 1px,transparent 1.4px);
+}
+html[data-reward-theme='aurora_vellum'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { backdrop-filter:var(--scr-glass-blur) saturate(1.18);background-image:linear-gradient(128deg,color-mix(in srgb,var(--scr-primary) 13%,transparent),transparent 35%,color-mix(in srgb,var(--scr-accent) 12%,transparent)) }
+
+/* Premium legendario: la UI orbita alrededor de un eclipse editorial. */
+html[data-reward-theme='eclipse_codex'] {
+  --scr-font-body: var(--scr-font-ui);
+  --scr-font-reading: 'Literata Variable', Georgia, serif;
+  --scr-radius-md: 18px;
+  --scr-radius-lg: 28px;
+  --scr-heading-font: 'Cinzel', Georgia, serif;
+  --scr-theme-control-radius: 3px;
+  --scr-theme-surface-treatment: radial-gradient(circle at 88% 12%,#020203 0 20px,var(--scr-gold) 21px 22px,transparent 23px),linear-gradient(145deg,color-mix(in srgb,var(--scr-primary) 10%,transparent),transparent 54%);
+  --scr-theme-editor-canvas: #08070a;
+  --scr-theme-focus-canvas: #020203;
+  --scr-theme-chrome-treatment: radial-gradient(circle at 12% 50%,transparent 0 28px,color-mix(in srgb,var(--scr-gold) 13%,transparent) 29px 30px,transparent 31px),var(--scr-sidebar-bg);
+  --scr-atmosphere-glow: rgba(156,122,217,.12);
+  --scr-atmosphere-glow-secondary: rgba(240,195,108,.08);
+  --scr-ornament-opacity: .16;
+  --scr-atmosphere-canvas: radial-gradient(circle at 72% 28%,transparent 0 76px,rgba(240,195,108,.13) 77px 78px,transparent 79px),radial-gradient(circle at 72% 28%,transparent 0 148px,rgba(156,122,217,.1) 149px 150px,transparent 151px),linear-gradient(145deg,#050407 0%,#130d1b 52%,#070609 100%);
+  --scr-grain-image: radial-gradient(circle at 18% 32%,rgba(240,195,108,.36) 0 .8px,transparent 1.4px),radial-gradient(circle at 82% 16%,rgba(244,238,230,.32) 0 .7px,transparent 1.3px);
+}
+html[data-reward-theme='eclipse_codex'] :where(h1,h2,.scr-heading) { letter-spacing:.09em;text-transform:uppercase }
+html[data-reward-theme='eclipse_codex'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { border-width:1px 3px;background-image:radial-gradient(circle at 88% 12%,#020203 0 20px,var(--scr-gold) 21px 22px,transparent 23px),linear-gradient(145deg,color-mix(in srgb,var(--scr-primary) 10%,transparent),transparent 54%) }
+html[data-reward-theme='eclipse_codex'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav) { border-block:1px solid color-mix(in srgb,var(--scr-gold) 55%,transparent) }
+
+/* Premium legendario: composición urbana, angular y tipográfica. */
+html[data-reward-theme='metropolis_nocturne'] {
+  --scr-font-body: var(--scr-font-ui);
+  --scr-font-reading: 'Literata Variable', Georgia, serif;
+  --scr-heading-font: 'Manrope Variable', 'Manrope', ui-sans-serif, sans-serif;
+  --scr-weight-semibold: 700;
+  --scr-radius-sm: 0;
+  --scr-radius-md: 2px;
+  --scr-radius-lg: 4px;
+  --scr-theme-control-radius: 2px;
+  --scr-theme-surface-treatment: linear-gradient(90deg,color-mix(in srgb,var(--scr-primary) 13%,transparent),transparent 18%),repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--scr-accent) 4%,transparent) 32px);
+  --scr-theme-editor-canvas: #050b14;
+  --scr-theme-focus-canvas: #02060c;
+  --scr-theme-chrome-treatment: repeating-linear-gradient(90deg,transparent 0 47px,color-mix(in srgb,var(--scr-accent) 8%,transparent) 48px),var(--scr-sidebar-bg);
+  --scr-atmosphere-glow: rgba(66,232,255,.09);
+  --scr-atmosphere-glow-secondary: rgba(255,77,184,.08);
+  --scr-ornament-opacity: .13;
+  --scr-atmosphere-canvas: linear-gradient(90deg,rgba(66,232,255,.07) 1px,transparent 1px) 0 0/72px 100%,linear-gradient(180deg,rgba(255,77,184,.05) 1px,transparent 1px) 0 0/100% 54px,linear-gradient(145deg,#040810 0%,#071726 56%,#060912 100%);
+  --scr-grain-image: linear-gradient(90deg,transparent 0 88%,rgba(66,232,255,.16) 88% 89%,transparent 89% 100%);
+}
+html[data-reward-theme='metropolis_nocturne'] :where(.eyebrow,small,.reward-meta,.scr-kicker) { font-family:var(--scr-font-ui);letter-spacing:.08em }
+html[data-reward-theme='metropolis_nocturne'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { border-width:1px 1px 1px 4px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--scr-primary) 13%,transparent),transparent 18%),repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--scr-accent) 4%,transparent) 32px) }
+html[data-reward-theme='metropolis_nocturne'] :where(.mobile-topbar,app-desktop-sidebar,app-mobile-bottom-nav) { background-image:repeating-linear-gradient(90deg,transparent 0 47px,color-mix(in srgb,var(--scr-accent) 8%,transparent) 48px) }
+
+/* Premium mítico: archivo orgánico, doble borde y geometría viva. */
+html[data-reward-theme='archivo_viviente'] {
+  --scr-font-body: var(--scr-font-ui);
+  --scr-font-reading: 'Literata Variable', Georgia, serif;
+  --scr-radius-md: 16px 5px 18px 7px;
+  --scr-radius-lg: 28px 8px 32px 12px;
+  --scr-heading-font: 'Literata Variable', Georgia, serif;
+  --scr-theme-control-radius: 8px 3px 9px 4px;
+  --scr-theme-surface-treatment: radial-gradient(ellipse at 0 100%,color-mix(in srgb,var(--scr-primary) 17%,transparent),transparent 38%),repeating-linear-gradient(113deg,transparent 0 44px,color-mix(in srgb,var(--scr-gold) 5%,transparent) 45px 46px);
+  --scr-theme-editor-canvas: #14160e;
+  --scr-theme-focus-canvas: #090b06;
+  --scr-theme-chrome-treatment: radial-gradient(ellipse at 0 100%,color-mix(in srgb,var(--scr-primary) 16%,transparent),transparent 55%),var(--scr-sidebar-bg);
+  --scr-atmosphere-glow: rgba(152,214,164,.12);
+  --scr-atmosphere-glow-secondary: rgba(212,184,102,.08);
+  --scr-ornament-opacity: .2;
+  --scr-atmosphere-canvas: radial-gradient(72% 58% at 12% 104%,rgba(152,214,164,.16),transparent 70%),repeating-radial-gradient(ellipse at 86% 18%,transparent 0 32px,rgba(212,184,102,.055) 33px 34px,transparent 35px 62px),linear-gradient(148deg,#0a0d08 0%,#182015 52%,#10130c 100%);
+  --scr-grain-image: repeating-linear-gradient(113deg,transparent 0 47px,rgba(212,184,102,.09) 48px 49px),radial-gradient(circle at 68% 26%,rgba(152,214,164,.22) 0 1px,transparent 1.5px);
+}
+html[data-reward-theme='archivo_viviente'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { outline:1px solid color-mix(in srgb,var(--scr-primary) 24%,transparent);outline-offset:-6px;background-image:radial-gradient(ellipse at 0 100%,color-mix(in srgb,var(--scr-primary) 17%,transparent),transparent 38%),repeating-linear-gradient(113deg,transparent 0 44px,color-mix(in srgb,var(--scr-gold) 5%,transparent) 45px 46px) }
+html[data-reward-theme='archivo_viviente'] :where(h1,h2,.scr-heading) { font-style:italic;text-wrap:balance }
+
+/* The four Premium rewards share a small vocabulary of visual tokens. Components
+   consume those tokens rather than getting four copies of their stylesheet. */
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card,.settings-section,.setting-row,.profile-card) {
+  background-image: var(--scr-theme-surface-treatment);
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(button.primary,button.secondary,button.ghost,.scr-button,.equip-button) {
+  border-radius: var(--scr-theme-control-radius);
+  border-color: color-mix(in srgb,var(--scr-accent) 46%,var(--scr-border-subtle));
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(input,textarea,select) {
+  border-radius: var(--scr-theme-control-radius);
+  border-color: color-mix(in srgb,var(--scr-accent) 34%,var(--scr-border-subtle));
+  background-color: color-mix(in srgb,var(--scr-theme-editor-canvas) 66%,var(--scr-panel-bg));
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(input,textarea,select,button):focus-visible {
+  outline: 2px solid color-mix(in srgb,var(--scr-accent) 74%,white);
+  outline-offset: 2px;
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(app-desktop-sidebar,.mobile-topbar,app-mobile-bottom-nav) {
+  background-image: var(--scr-theme-chrome-treatment);
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(.writer-toolbar,.editor-shell,.manuscript-column) {
+  border-color: color-mix(in srgb,var(--scr-accent) 34%,var(--scr-border-subtle));
+  background-color: var(--scr-theme-editor-canvas);
+  background-image: var(--scr-theme-surface-treatment);
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) :where(.tiptap,.ProseMirror) {
+  color: var(--scr-text-primary);
+  background-color: var(--scr-theme-editor-canvas);
+  caret-color: var(--scr-accent);
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) .writer-mode.focus-mode :where(.manuscript-column,.editor-shell,.tiptap,.ProseMirror) {
+  background-color: var(--scr-theme-focus-canvas);
+  background-image: none;
+}
+
+html:is([data-reward-theme='aurora_vellum'],[data-reward-theme='eclipse_codex'],[data-reward-theme='metropolis_nocturne'],[data-reward-theme='archivo_viviente']) ::selection {
+  color: var(--scr-text-on-accent);
+  background: var(--scr-accent);
+}
+
+/* Premium is a compositional change, not a palette swap. The selectors stay
+   semantic so feature pages inherit the treatment without four copies of UI. */
+html[data-reward-theme='aurora_vellum'] :where([class*='card'],[class*='panel'],details,.settings-section) {
+  border-radius: 18px 18px 12px 12px;
+  border-color: rgba(98,231,197,.36);
+  box-shadow: 0 18px 46px rgba(3,24,28,.34),inset 0 1px rgba(238,255,250,.1);
+}
+html[data-reward-theme='aurora_vellum'] :where(h1,h2,.scr-heading) { font-weight:600;letter-spacing:.01em }
+html[data-reward-theme='aurora_vellum'] :where(.eyebrow,.scr-kicker,.reward-meta) { color:var(--scr-primary);letter-spacing:.12em }
+html[data-reward-theme='aurora_vellum'] :where(.writer-toolbar,.editor-shell) { box-shadow:inset 0 1px rgba(222,255,246,.12),0 18px 55px rgba(8,64,72,.22) }
+
+html[data-reward-theme='eclipse_codex'] :where([class*='card'],[class*='panel'],details,.settings-section) {
+  border-radius: 2px;
+  border-color: rgba(240,195,108,.42);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb,var(--scr-bg) 72%,transparent),inset 0 0 0 5px rgba(240,195,108,.14),0 20px 48px rgba(0,0,0,.46);
+}
+html[data-reward-theme='eclipse_codex'] :where(h1,h2,.scr-heading) { font-weight:600;letter-spacing:.115em;text-transform:uppercase }
+html[data-reward-theme='eclipse_codex'] :where(.eyebrow,.scr-kicker,.reward-meta) { color:var(--scr-gold);letter-spacing:.16em }
+html[data-reward-theme='eclipse_codex'] :where(button.primary,.equip-button) { background:linear-gradient(135deg,#181017,#312341);color:var(--scr-gold);box-shadow:inset 0 0 0 1px rgba(240,195,108,.26) }
+html[data-reward-theme='eclipse_codex'] .writer-mode.focus-mode { box-shadow:inset 0 0 0 1px rgba(240,195,108,.13) }
+
+html[data-reward-theme='metropolis_nocturne'] :where([class*='card'],[class*='panel'],details,.settings-section) {
+  border-radius: 0;
+  border-left: 3px solid var(--scr-accent);
+  border-top-color: rgba(66,232,255,.45);
+  box-shadow: 8px 10px 0 rgba(255,77,184,.075),inset 0 1px rgba(66,232,255,.16);
+}
+html[data-reward-theme='metropolis_nocturne'] :where(h1,h2,.scr-heading) { font-family:var(--scr-font-body);font-weight:700;letter-spacing:.075em;text-transform:uppercase }
+html[data-reward-theme='metropolis_nocturne'] :where(.eyebrow,.scr-kicker,.reward-meta) { color:var(--scr-accent);font-family:var(--scr-font-ui);letter-spacing:.14em }
+html[data-reward-theme='metropolis_nocturne'] :where(button.primary,.equip-button) { border-radius:0;background:var(--scr-accent);color:#041018;box-shadow:4px 4px 0 color-mix(in srgb,var(--scr-primary) 52%,transparent) }
+html[data-reward-theme='metropolis_nocturne'] :where(.writer-toolbar,.editor-shell) { border-left-width:4px;box-shadow:inset 0 1px rgba(66,232,255,.16),8px 0 0 rgba(255,77,184,.06) }
+
+html[data-reward-theme='archivo_viviente'] :where([class*='card'],[class*='panel'],details,.settings-section) {
+  border-radius: 20px 5px 24px 8px;
+  border-color: rgba(152,214,164,.36);
+  box-shadow: inset 0 0 0 5px color-mix(in srgb,var(--scr-bg) 62%,transparent),inset 0 0 0 6px rgba(212,184,102,.14),0 18px 46px rgba(11,23,9,.38);
+}
+html[data-reward-theme='archivo_viviente'] :where(h1,h2,.scr-heading) { font-style:italic;font-weight:600;letter-spacing:.005em }
+html[data-reward-theme='archivo_viviente'] :where(.eyebrow,.scr-kicker,.reward-meta) { color:var(--scr-gold);letter-spacing:.1em }
+html[data-reward-theme='archivo_viviente'] :where(button.primary,.equip-button) { border-radius:8px 3px 9px 4px;background:linear-gradient(135deg,#29452e,#698348);color:#f8f2d7;box-shadow:inset 0 0 0 1px rgba(212,184,102,.25) }
+html[data-reward-theme='archivo_viviente'] :where(.writer-toolbar,.editor-shell) { box-shadow:inset 0 1px rgba(245,239,209,.1),0 18px 50px rgba(11,26,10,.3) }
+
+/* Seasonal Legendary: a moonlit manuscript with a restrained ink-and-violet seal. */
+html[data-reward-theme='halloween_moonlit'] :where([class*='card'],[class*='panel'],details,.settings-section) {
+  border-radius: 16px 16px 8px 8px;
+  border-color: color-mix(in srgb,#ad8ee8 48%,var(--scr-border-subtle));
+  box-shadow: inset 0 1px rgba(235,222,255,.08),0 16px 38px rgba(22,11,39,.28);
+}
+html[data-reward-theme='halloween_moonlit'] :where(h1,h2,.scr-heading) { font-family:var(--scr-font-reading);font-weight:600;letter-spacing:.035em }
+html[data-reward-theme='halloween_moonlit'] :where(.eyebrow,.scr-kicker,.reward-meta) { color:#c5a7f5;letter-spacing:.1em }
+html[data-reward-theme='halloween_moonlit'] :where(.writer-toolbar,.editor-shell) { box-shadow:inset 0 1px rgba(197,167,245,.1),0 16px 42px rgba(25,12,44,.24) }
+
+/* Keep the language quiet when the reader explicitly requests less movement. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-reward-theme] { --scr-ornament-opacity: .08; }
+}
+
+@media (pointer: coarse) {
+  html[data-reward-theme='aurora_vellum'] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { backdrop-filter:none }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-reward-theme] :where(.project-card,.metric-card,.reward-card,.vault,.panel,.surface-card,ion-card) { transition:none }
+}

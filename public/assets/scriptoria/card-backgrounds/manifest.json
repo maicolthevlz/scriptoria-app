@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "collection": "scriptoria-card-backgrounds",
+  "assetType": "horizontal-card-cover",
+  "format": "webp",
+  "ratio": "16:9",
+  "items": [
+    {
+      "id": "card-bg-pixel-nocturno",
+      "name": "Pixel art nocturno",
+      "rarity": "rare",
+      "file": "01-pixel-nocturno.webp"
+    },
+    {
+      "id": "card-bg-pixel-fantasy",
+      "name": "Pixel art fantasy",
+      "rarity": "epic",
+      "file": "02-pixel-fantasy.webp"
+    },
+    {
+      "id": "card-bg-comic-neo-noir",
+      "name": "Comic neo-noir",
+      "rarity": "epic",
+      "file": "03-comic-neo-noir.webp"
+    },
+    {
+      "id": "card-bg-comic-sci-fi",
+      "name": "Comic sci-fi",
+      "rarity": "legendary",
+      "file": "04-comic-sci-fi.webp"
+    },
+    {
+      "id": "card-bg-kawaii-pastel",
+      "name": "Kawaii pastel",
+      "rarity": "common",
+      "file": "05-kawaii-pastel.webp"
+    },
+    {
+      "id": "card-bg-kawaii-magico",
+      "name": "Kawaii magico",
+      "rarity": "rare",
+      "file": "06-kawaii-magico.webp"
+    },
+    {
+      "id": "card-bg-cosmico-mistico",
+      "name": "Cosmico mistico",
+      "rarity": "mythic",
+      "file": "07-cosmico-mistico.webp"
+    },
+    {
+      "id": "card-bg-cosmico-etereo",
+      "name": "Cosmico etereo",
+      "rarity": "epic",
+      "file": "08-cosmico-etereo.webp"
+    },
+    {
+      "id": "card-bg-biblioteca-encantada",
+      "name": "Biblioteca encantada",
+      "rarity": "legendary",
+      "file": "09-biblioteca-encantada.webp"
+    },
+    {
+      "id": "card-bg-dark-academia",
+      "name": "Dark academia fantastica",
+      "rarity": "rare",
+      "file": "10-dark-academia.webp"
+    },
+    {
+      "id": "card-bg-bosque-de-tinta",
+      "name": "Bosque de tinta",
+      "rarity": "legendary",
+      "file": "11-bosque-de-tinta.webp"
+    },
+    {
+      "id": "card-bg-mar-de-suenos",
+      "name": "Mar de suenos",
+      "rarity": "rare",
+      "file": "12-mar-de-suenos.webp"
+    },
+    {
+      "id": "card-bg-cristales-aurora",
+      "name": "Cristales y aurora",
+      "rarity": "epic",
+      "file": "13-cristales-aurora.webp"
+    },
+    {
+      "id": "card-bg-abstracto-elegante",
+      "name": "Abstracto elegante",
+      "rarity": "legendary",
+      "file": "14-abstracto-elegante.webp"
+    },
+    {
+      "id": "card-bg-epico-legendario",
+      "name": "Epico legendario",
+      "rarity": "mythic",
+      "file": "15-epico-legendario.webp"
+    },
+    {
+      "id": "halloween-moonlit-archive",
+      "name": "Archivo lunar de Halloween",
+      "rarity": "epic",
+      "file": "../halloween/card-backgrounds/moonlit-archive.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-violet-pumpkin-garden",
+      "name": "Jardin violeta de calabazas",
+      "rarity": "rare",
+      "file": "../halloween/card-backgrounds/violet-pumpkin-garden.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-eclipse-manuscript",
+      "name": "Manuscrito del eclipse",
+      "rarity": "legendary",
+      "file": "../halloween/card-backgrounds/eclipse-manuscript.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-neon-haunted-alley",
+      "name": "Callejon neon encantado",
+      "rarity": "mythic",
+      "file": "../halloween/card-backgrounds/neon-haunted-alley.webp",
+      "event": "HALLOWEEN"
+    }
+  ]
+}

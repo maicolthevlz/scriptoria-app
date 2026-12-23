@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background: #08070d;
+}
+
+.splash-container {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #08070d;
+}
+
+app-visual-asset {
+  z-index: -3;
+  opacity: .36;
+}
+
+.splash-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(180deg, rgba(7, 6, 12, .42), rgba(7, 6, 12, .18) 48%, rgba(7, 6, 12, .88)),
+    radial-gradient(circle at 50% 44%, transparent, #08070d 76%);
+}
+
+.splash-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .5;
+  background-image:
+    radial-gradient(circle, rgba(217, 206, 255, .92) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(124, 92, 255, .8) 0 1px, transparent 1.3px);
+  background-position: 0 0, 17px 11px;
+  background-size: 43px 43px, 61px 61px;
+  mask-image: radial-gradient(circle at 50% 42%, #000, transparent 72%);
+}
+
+.splash-content {
+  display: grid;
+  justify-items: center;
+  gap: 44px;
+  padding: 28px;
+  color: var(--scr-brand-paper);
+  text-align: center;
+  animation: reveal 900ms cubic-bezier(.22, .8, .24, 1) both;
+}
+
+.session-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(245, 245, 247, .66);
+  font-size: .72rem;
+  font-weight: var(--scr-weight-semibold);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.session-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b9a7ff;
+  box-shadow: 0 0 16px rgba(185, 167, 255, .9);
+  animation: status-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes status-pulse {
+  50% {
+    opacity: .35;
+    transform: scale(.72);
+  }
+}
+
+@media (max-width: 520px) {
+  app-visual-asset {
+    opacity: .28;
+  }
+
+  .splash-content {
+    gap: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-content,
+  .session-status > span {
+    animation: none;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "event": "HALLOWEEN",
+  "activeFrom": "2026-10-20T00:00:00Z",
+  "activeUntilExclusive": "2026-11-02T00:00:00Z",
+  "decorations": ["cobweb-corner", "tiny-spider", "pumpkin-lantern", "candle", "bats", "crescent-moon", "mist", "dry-leaves", "magic-particles", "dark-sparkles"],
+  "frames": ["cobweb-ink", "moon-vine", "pumpkin-filigree", "eclipse-halo"],
+  "avatars": ["pumpkin-witch-cat", "ghost-quill", "moonlit-mask", "bat-librarian", "autumn-witch", "ink-poet", "candle-familiar", "pumpkin-scholar"],
+  "cardBackgrounds": ["moonlit-archive", "violet-pumpkin-garden", "eclipse-manuscript", "neon-haunted-alley"],
+  "petScenes": ["luma-pumpkin-nook", "folio-haunted-archive"]
+}

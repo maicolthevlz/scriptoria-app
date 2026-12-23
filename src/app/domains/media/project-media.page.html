@@ -1,0 +1,1119 @@
+<ion-content [fullscreen]="true">
+  <div class="media-shell">
+    <div class="media-main">
+      <header class="media-header">
+        <div class="heading-row">
+          <div>
+            <a
+              class="back-link"
+              [routerLink]="['/projects', projectId]"
+              (click)="releaseFocus()"
+            >
+              <app-icon name="chevron-left" size="15" />
+              
+              {{ tr('Proyecto') }}
+            </a>
+
+            <p class="module-kicker">
+              <span class="pulse-dot"></span>
+              
+              {{ tr('Media Studio') }}
+            </p>
+
+            <h1>{{ tr('Galería visual') }}</h1>
+
+            <p class="page-description">
+              
+              {{ tr('Organiza referencias, mapas, arte conceptual y las imágenes vinculadas a fichas desde una sola biblioteca.') }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="primary-button upload-header-button"
+          (click)="openUploadPanel()"
+        >
+          <app-icon name="upload" size="18" />
+          
+          {{ tr('Subir imagen') }}
+        </button>
+      </header>
+
+      <section class="media-command-center">
+        <app-visual-asset assetKey="mediaStudioHero" />
+
+        <div class="command-copy">
+          <p class="eyebrow">{{ tr('Archivo creativo') }}</p>
+          <h2>{{ tr('Un estudio visual para mantener coherencia.') }}</h2>
+          <p>
+            
+            {{ tr('Clasifica cada imagen, registra su procedencia y encuentra tanto recursos generales como material asociado al contenido.') }}
+          </p>
+
+          <div class="command-actions">
+            <button
+              type="button"
+              class="primary-button compact"
+              (click)="openUploadPanel()"
+            >
+              <app-icon name="plus" size="16" />
+              
+              {{ tr('Añadir referencia') }}
+            </button>
+
+            <button
+              type="button"
+              class="ghost-button compact"
+              (click)="toggleFilters()"
+            >
+              <app-icon name="settings-2" size="16" />
+              
+              {{ tr('Organizar galería') }}
+            </button>
+          </div>
+        </div>
+
+        <div class="command-visual" aria-hidden="true">
+          <span class="visual-orbit orbit-one"></span>
+          <span class="visual-orbit orbit-two"></span>
+          <span class="visual-core">
+            <app-icon name="image" size="44" />
+          </span>
+        </div>
+
+        <div class="command-metrics">
+          @for (metric of galleryMetrics(); track metric.label) {
+            <article>
+              <span class="metric-icon">
+                <app-icon [name]="metric.icon" size="19" />
+              </span>
+
+              <strong>{{ metric.value }}</strong>
+              <small>{{ tr(metric.label) }}</small>
+              <p>{{ metric.detail }}</p>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="category-vault">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow">{{ tr('Biblioteca visual') }}</p>
+            <h2>{{ tr('Explorar por categoría') }}</h2>
+          </div>
+
+          <button
+            type="button"
+            class="text-button"
+            [class.is-active]="categoryFilter() === 'ALL'"
+            (click)="setCategory('ALL')"
+          >
+            
+            {{ tr('Ver todo') }}
+          </button>
+        </header>
+
+        <nav class="category-rail" [attr.aria-label]="tr('Filtrar galería por categoría')">
+          @for (definition of categoryDefinitions; track definition.id) {
+            <button
+              type="button"
+              class="category-card"
+              [class.is-selected]="categoryFilter() === definition.id"
+              (click)="setCategory(definition.id)"
+            >
+              <span class="category-monogram">
+                {{ tr(definition.shortLabel).charAt(0) }}
+              </span>
+
+              <span class="category-copy">
+                <small>{{ definition.group }}</small>
+                <strong>{{ tr(definition.shortLabel) }}</strong>
+                <span>{{ definition.description }}</span>
+              </span>
+
+              <span class="category-count">
+                {{ categoryCountFor(definition.id) }}
+              </span>
+            </button>
+          }
+        </nav>
+      </section>
+
+      <section class="gallery-panel">
+        <header class="gallery-panel-header">
+          <div>
+            <p class="eyebrow">
+              {{
+                selectedCategoryDefinition()?.shortLabel ||
+                tr('Galería completa')
+              }}
+            </p>
+
+            <h2>
+              {{
+                selectedCategoryDefinition()?.label ||
+                tr('Todas las imágenes')
+              }}
+            </h2>
+
+            <p>
+              {{
+                selectedCategoryDefinition()?.description ||
+                tr('Busca, ordena y administra todo el material visual del proyecto.')
+              }}
+            </p>
+          </div>
+
+          <div class="visible-counter">
+            <strong>{{ filteredAssets().length }}</strong>
+            <span>{{ tr('visibles') }}</span>
+          </div>
+        </header>
+
+        <div class="gallery-toolbar">
+          <label class="search-control">
+            <app-icon name="search" size="18" />
+
+            <input
+              id="media-search"
+              name="mediaSearch"
+              type="search"
+              [value]="search()"
+              (input)="setSearch($event)"
+              [placeholder]="tr('Buscar por título, artista, etiqueta...')"
+              autocomplete="off"
+            />
+
+            @if (search()) {
+              <button
+                type="button"
+                class="clear-search"
+                (click)="clearSearch()"
+                [attr.aria-label]="tr('Limpiar búsqueda')"
+              >
+                ×
+              </button>
+            }
+          </label>
+
+          <button
+            type="button"
+            class="toolbar-button"
+            [class.is-selected]="filtersOpen()"
+            (click)="toggleFilters()"
+          >
+            <app-icon name="settings-2" size="17" />
+            
+            {{ tr('Ajustes') }}
+          </button>
+
+          <div class="view-control" role="group" [attr.aria-label]="tr('Cambiar vista')">
+            <button
+              type="button"
+              [class.is-selected]="viewMode() === 'GRID'"
+              (click)="setViewMode('GRID')"
+              [attr.aria-label]="tr('Vista de cuadrícula')"
+            >
+              <app-icon name="layout-grid" size="17" />
+            </button>
+
+            <button
+              type="button"
+              [class.is-selected]="viewMode() === 'LIST'"
+              (click)="setViewMode('LIST')"
+              [attr.aria-label]="tr('Vista de lista')"
+            >
+              <app-icon name="layout-list" size="17" />
+            </button>
+          </div>
+        </div>
+
+        @if (filtersOpen()) {
+          <div class="advanced-toolbar">
+            <label>
+              <span>{{ tr('Ordenar por') }}</span>
+
+              <select
+                id="media-sort"
+                name="mediaSort"
+                [value]="sortMode()"
+                (change)="setSortMode($event)"
+              >
+                <option value="MANUAL">{{ tr('Orden manual') }}</option>
+                <option value="NEWEST">{{ tr('Más recientes') }}</option>
+                <option value="OLDEST">{{ tr('Más antiguas') }}</option>
+                <option value="TITLE">{{ tr('Título') }}</option>
+                <option value="SIZE">{{ tr('Mayor tamaño') }}</option>
+              </select>
+            </label>
+
+            <div class="filter-summary">
+              <span>
+                {{ tr('{p0} imágenes totales', {p0: (assets().length)}) }}</span>
+
+              <span>
+                {{ tr('{p0} con descripción', {p0: (withDescriptionCount())}) }}</span>
+
+              @if (!canReorder()) {
+                <small>
+                  @if (containsContextMedia()) {
+                    
+                    {{ tr('El orden manual solo se aplica a imágenes generales del proyecto.') }}
+                  } @else {
+                    
+                    {{ tr('Restablece filtros y orden manual para reorganizar.') }}
+                  }
+                </small>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="reset-button"
+              (click)="resetFilters()"
+            >
+              
+              {{ tr('Restablecer') }}
+            </button>
+          </div>
+        }
+
+        @if (error()) {
+          <section class="error-state" role="alert">
+            <span class="error-symbol">
+              <app-icon name="alert-triangle" size="23" />
+            </span>
+
+            <div>
+              <strong>{{ tr('No pudimos completar la operación') }}</strong>
+              <p>{{ tr(error()) }}</p>
+            </div>
+
+            <button type="button" (click)="reload()">
+              
+              {{ tr('Reintentar') }}
+            </button>
+          </section>
+        }
+
+        @if (loading()) {
+          <section class="loading-state">
+            <ion-spinner name="crescent" />
+
+            <span>
+              <strong>{{ tr('Cargando galería') }}</strong>
+              <small>{{ tr('Preparando las imágenes del proyecto...') }}</small>
+            </span>
+          </section>
+
+          <div class="asset-grid skeleton-grid" aria-hidden="true">
+            @for (item of skeletonItems; track item) {
+              <article class="asset-card skeleton-card">
+                <span class="skeleton skeleton-art"></span>
+                <span class="skeleton skeleton-title"></span>
+                <span class="skeleton skeleton-line"></span>
+                <span class="skeleton skeleton-line short"></span>
+              </article>
+            }
+          </div>
+        } @else if (filteredAssets().length === 0) {
+          <section class="empty-state">
+            <app-visual-asset assetKey="emptyMedia" />
+
+            <div class="empty-illustration">
+              <span class="empty-orbit orbit-one"></span>
+              <span class="empty-orbit orbit-two"></span>
+              <span class="empty-core">
+                <app-icon
+                  [name]="search() ? 'search' : 'image'"
+                  size="42"
+                />
+              </span>
+            </div>
+
+            <p class="eyebrow">
+              {{ search() ? tr('Sin coincidencias') : tr('Lienzo disponible') }}
+            </p>
+
+            <h3>
+              {{
+                search()
+                  ? tr('No encontramos imágenes')
+                  : tr('Tu galería todavía está vacía')
+              }}
+            </h3>
+
+            <p>
+              {{
+                search()
+                  ? tr('Prueba con otro término o restablece los filtros.')
+                  : tr('Añade mapas, referencias, paletas y arte conceptual para construir la identidad visual del proyecto.')
+              }}
+            </p>
+
+            <div class="empty-actions">
+              @if (!search()) {
+                <button
+                  type="button"
+                  class="primary-button"
+                  (click)="openUploadPanel()"
+                >
+                  <app-icon name="upload" size="17" />
+                  
+                  {{ tr('Subir primera imagen') }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="ghost-button"
+                  (click)="resetFilters()"
+                >
+                  
+                  {{ tr('Restablecer filtros') }}
+                </button>
+              }
+            </div>
+          </section>
+        } @else {
+          <section
+            class="asset-grid"
+            [class.is-list]="viewMode() === 'LIST'"
+            [attr.aria-label]="tr('Imágenes del proyecto')"
+          >
+            @for (
+              asset of filteredAssets();
+              track asset.id
+            ) {
+              <article class="asset-card">
+                <button
+                  type="button"
+                  class="asset-image-button"
+                  (click)="openViewer(asset)"
+                  [attr.aria-label]="tr('Abrir {p0}', {p0: (assetTitle(asset))})"
+                >
+                  <img
+                    [src]="asset.signedUrl"
+                    [alt]="asset.altText || assetTitle(asset)"
+                    width="640"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                  />
+
+                  <span class="image-overlay">
+                    <span>{{ tr('Abrir visor') }}</span>
+                    <strong>↗</strong>
+                  </span>
+
+                  @if (!asset.altText) {
+                    <span class="accessibility-warning">
+                      
+                      {{ tr('Sin texto alternativo') }}
+                    </span>
+                  }
+                </button>
+
+                <div class="asset-body">
+                  <div class="asset-heading">
+                    <div>
+                      <small class="eyebrow">
+                        {{ categoryLabel(asset.category) }}
+                      </small>
+
+                      <h3>{{ assetTitle(asset) }}</h3>
+                    </div>
+
+                    <span class="asset-size">
+                      {{ assetSize(asset) }}
+                    </span>
+                  </div>
+
+                  @if (asset.description) {
+                    <p>{{ asset.description }}</p>
+                  } @else {
+                    <p class="muted-copy">
+                      
+                      {{ tr('Esta imagen todavía no tiene una descripción.') }}
+                    </p>
+                  }
+
+                  <div class="asset-meta">
+                    <span>{{ assetResolution(asset) }}</span>
+                    <span>{{ assetAspectRatio(asset) }}</span>
+                    <span>{{ asset.createdAt | scrDate: 'mediumDate' }}</span>
+                  </div>
+
+                  @if (asset.tags.length > 0) {
+                    <div class="tag-list">
+                      @for (tag of asset.tags.slice(0, 4); track tag) {
+                        <span>{{ tag }}</span>
+                      }
+
+                      @if (asset.tags.length > 4) {
+                        <span>+{{ asset.tags.length - 4 }}</span>
+                      }
+                    </div>
+                  }
+
+                  @if (asset.artistName) {
+                    <small class="artist-line">
+                      {{ tr('Arte o referencia: {p0}', {p0: (asset.artistName)}) }}</small>
+                  }
+                </div>
+
+                <footer class="asset-actions">
+                  @if (canReorder()) {
+                    <button
+                      type="button"
+                      [title]="tr('Mover antes')"
+                      (click)="move(asset, -1)"
+                      [disabled]="isFirst(asset) || busyId()"
+                    >
+                      ↑
+                    </button>
+
+                    <button
+                      type="button"
+                      [title]="tr('Mover después')"
+                      (click)="move(asset, 1)"
+                      [disabled]="isLast(asset) || busyId()"
+                    >
+                      ↓
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    (click)="edit(asset)"
+                  >
+                    <app-icon name="pen-line" size="15" />
+                    
+                    {{ tr('Editar') }}
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="download(asset)"
+                    [disabled]="busyId() === asset.id"
+                  >
+                    
+                    {{ tr('Descargar') }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="danger"
+                    (click)="remove(asset)"
+                    [disabled]="busyId() === asset.id"
+                  >
+                    <app-icon name="trash-2" size="15" />
+                    
+                    {{ tr('Eliminar') }}
+                  </button>
+                </footer>
+              </article>
+            }
+          </section>
+        }
+      </section>
+    </div>
+  </div>
+</ion-content>
+
+@if (uploadPanelOpen()) {
+  <div class="panel-backdrop" (click)="closeUploadPanel()"></div>
+
+  <section
+    class="side-panel"
+    role="dialog"
+    aria-modal="true" scrDialog (scrDialogDismiss)="closeUploadPanel()"
+    aria-labelledby="upload-media-title"
+  >
+    <header class="panel-header">
+      <div>
+        <p class="eyebrow">{{ tr('Nueva referencia') }}</p>
+        <h2 id="upload-media-title">{{ tr('Subir imagen') }}</h2>
+        <p>
+          
+          {{ tr('JPEG, PNG o WebP. Scriptoria valida y comprime la imagen antes de guardarla en el bucket privado.') }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-panel"
+        (click)="closeUploadPanel()"
+        [attr.aria-label]="tr('Cerrar carga')"
+      >
+        ×
+      </button>
+    </header>
+
+    <form [formGroup]="uploadForm" (ngSubmit)="upload()">
+      <label class="drop-zone">
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="chooseFile($event)"
+        />
+
+        @if (previewUrl()) {
+          <img
+            [src]="previewUrl()"
+            [alt]="tr('Vista previa de la imagen seleccionada')"
+            decoding="async"
+          />
+
+          <span class="drop-overlay">
+            
+            {{ tr('Cambiar imagen') }}
+          </span>
+        } @else {
+          <span class="drop-icon">
+            <app-icon name="image" size="33" />
+          </span>
+
+          <strong>{{ tr('Selecciona una imagen') }}</strong>
+          <small>{{ tr('Se convierte a WebP · resultado máximo 5 MB') }}</small>
+        }
+      </label>
+
+      @if (selectedFile(); as file) {
+        <div class="selected-file-card">
+          <span>
+            <strong>{{ file.name }}</strong>
+            <small>{{ selectedFileSize() }}</small>
+          </span>
+
+          <button
+            type="button"
+            (click)="removeSelectedFile()"
+          >
+            
+            {{ tr('Quitar') }}
+          </button>
+        </div>
+      }
+
+      <label>
+        <span>{{ tr('Categoría') }}</span>
+
+        <select
+          id="upload-media-category"
+          name="uploadMediaCategory"
+          formControlName="category"
+        >
+          @for (definition of categoryDefinitions; track definition.id) {
+            <option [value]="definition.id">
+              {{ definition.label }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        <span>{{ tr('Título') }}</span>
+
+        <input
+          id="upload-media-title-input"
+          name="uploadMediaTitle"
+          formControlName="title"
+          maxlength="120"
+          [placeholder]="tr('Ejemplo: Mapa del continente norte')"
+        />
+      </label>
+
+      <label>
+        <span>{{ tr('Descripción') }}</span>
+
+        <textarea
+          id="upload-media-description"
+          name="uploadMediaDescription"
+          formControlName="description"
+          rows="5"
+          maxlength="1000"
+          [placeholder]="tr('¿Qué representa y cómo se utiliza dentro del proyecto?')"
+        ></textarea>
+
+        <small class="character-count">
+          {{ uploadForm.controls.description.value.length }}/1000
+        </small>
+      </label>
+
+      <label>
+        <span>{{ tr('Texto alternativo') }}</span>
+
+        <input
+          id="upload-media-alt"
+          name="uploadMediaAlt"
+          formControlName="altText"
+          maxlength="300"
+          [placeholder]="tr('Describe brevemente lo que aparece en la imagen')"
+        />
+      </label>
+
+      <div class="two-column-fields">
+        <label>
+          <span>{{ tr('Artista o autor') }}</span>
+
+          <input
+            id="upload-media-artist"
+            name="uploadMediaArtist"
+            formControlName="artistName"
+            maxlength="120"
+          />
+        </label>
+
+        <label>
+          <span>{{ tr('Fecha narrativa') }}</span>
+
+          <input
+            id="upload-media-story-date"
+            name="uploadMediaStoryDate"
+            formControlName="storyDate"
+            type="text"
+            maxlength="80"
+            [placeholder]="tr('Año 248, Día 3...')"
+          />
+        </label>
+      </div>
+
+      <label>
+        <span>{{ tr('Fuente') }}</span>
+
+        <input
+          id="upload-media-source"
+          name="uploadMediaSource"
+          formControlName="sourceUrl"
+          type="url"
+          maxlength="500"
+          placeholder="https://..."
+        />
+      </label>
+
+      <label>
+        <span>{{ tr('Derechos y atribución') }}</span>
+
+        <textarea
+          id="upload-media-copyright"
+          name="uploadMediaCopyright"
+          formControlName="copyrightNote"
+          maxlength="500"
+          rows="3"
+          [placeholder]="tr('Licencia, permiso o condiciones de uso')"
+        ></textarea>
+      </label>
+
+      <label>
+        <span>{{ tr('Etiquetas') }}</span>
+
+        <input
+          id="upload-media-tags"
+          name="uploadMediaTags"
+          formControlName="tags"
+          maxlength="500"
+          [placeholder]="tr('mapa, referencia, invierno, capital')"
+        />
+
+        <small class="field-help">
+          
+          {{ tr('Separa las etiquetas con comas.') }}
+        </small>
+      </label>
+
+      @if (error()) {
+        <p class="form-error" role="alert">{{ tr(error()) }}</p>
+      }
+
+      <footer class="panel-actions">
+        <button
+          type="button"
+          class="ghost-button"
+          (click)="closeUploadPanel()"
+        >
+          
+          {{ tr('Cancelar') }}
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="uploading() || !selectedFile() || uploadForm.invalid"
+        >
+          @if (uploading()) {
+            <ion-spinner name="crescent" />
+            
+            {{ tr('Subiendo...') }}
+          } @else {
+            <app-icon name="upload" size="17" />
+            
+            {{ tr('Comprimir y subir') }}
+          }
+        </button>
+      </footer>
+    </form>
+  </section>
+}
+
+@if (editingAsset(); as asset) {
+  <div class="panel-backdrop" (click)="closeEditPanel()"></div>
+
+  <section
+    class="side-panel"
+    role="dialog"
+    aria-modal="true" scrDialog (scrDialogDismiss)="closeEditPanel()"
+    aria-labelledby="edit-media-title"
+  >
+    <header class="panel-header">
+      <div>
+        <p class="eyebrow">{{ tr('Metadatos') }}</p>
+        <h2 id="edit-media-title">{{ tr('Editar imagen') }}</h2>
+        <p>
+          
+          {{ tr('Mejora la búsqueda, la accesibilidad y la trazabilidad de esta referencia.') }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="close-panel"
+        (click)="closeEditPanel()"
+        [attr.aria-label]="tr('Cerrar edición')"
+      >
+        ×
+      </button>
+    </header>
+
+    <div class="edit-preview">
+      <img
+        [src]="asset.signedUrl"
+        [alt]="asset.altText || assetTitle(asset)"
+        loading="lazy"
+      />
+
+      <span>
+        <strong>{{ assetTitle(asset) }}</strong>
+        <small>{{ assetResolution(asset) }} · {{ assetSize(asset) }}</small>
+      </span>
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="saveMetadata()">
+      <label>
+        <span>{{ tr('Categoría') }}</span>
+
+        <select
+          id="edit-media-category"
+          name="editMediaCategory"
+          formControlName="category"
+        >
+          @for (definition of categoryDefinitions; track definition.id) {
+            <option [value]="definition.id">
+              {{ definition.label }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        <span>{{ tr('Título') }}</span>
+
+        <input
+          id="edit-media-title-input"
+          name="editMediaTitle"
+          formControlName="title"
+          maxlength="120"
+        />
+      </label>
+
+      <label>
+        <span>{{ tr('Descripción') }}</span>
+
+        <textarea
+          id="edit-media-description"
+          name="editMediaDescription"
+          formControlName="description"
+          rows="5"
+          maxlength="1000"
+        ></textarea>
+
+        <small class="character-count">
+          {{ editForm.controls.description.value.length }}/1000
+        </small>
+      </label>
+
+      <label>
+        <span>{{ tr('Texto alternativo') }}</span>
+
+        <input
+          id="edit-media-alt"
+          name="editMediaAlt"
+          formControlName="altText"
+          maxlength="300"
+        />
+      </label>
+
+      <div class="two-column-fields">
+        <label>
+          <span>{{ tr('Artista o autor') }}</span>
+
+          <input
+            id="edit-media-artist"
+            name="editMediaArtist"
+            formControlName="artistName"
+            maxlength="120"
+          />
+        </label>
+
+        <label>
+          <span>{{ tr('Fecha narrativa') }}</span>
+
+          <input
+            id="edit-media-story-date"
+            name="editMediaStoryDate"
+            formControlName="storyDate"
+            maxlength="80"
+          />
+        </label>
+      </div>
+
+      <label>
+        <span>{{ tr('Fuente') }}</span>
+
+        <input
+          id="edit-media-source"
+          name="editMediaSource"
+          formControlName="sourceUrl"
+          type="url"
+          maxlength="500"
+        />
+      </label>
+
+      <label>
+        <span>{{ tr('Derechos y atribución') }}</span>
+
+        <textarea
+          id="edit-media-copyright"
+          name="editMediaCopyright"
+          formControlName="copyrightNote"
+          maxlength="500"
+          rows="3"
+        ></textarea>
+      </label>
+
+      <label>
+        <span>{{ tr('Etiquetas') }}</span>
+
+        <input
+          id="edit-media-tags"
+          name="editMediaTags"
+          formControlName="tags"
+          maxlength="500"
+        />
+      </label>
+
+      @if (error()) {
+        <p class="form-error" role="alert">{{ tr(error()) }}</p>
+      }
+
+      <footer class="panel-actions">
+        <button
+          type="button"
+          class="ghost-button"
+          (click)="closeEditPanel()"
+        >
+          
+          {{ tr('Cancelar') }}
+        </button>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="busyId() === asset.id || editForm.invalid"
+        >
+          @if (busyId() === asset.id) {
+            <ion-spinner name="crescent" />
+            
+            {{ tr('Guardando...') }}
+          } @else {
+            
+            {{ tr('Guardar cambios') }}
+          }
+        </button>
+      </footer>
+    </form>
+  </section>
+}
+
+@if (viewer(); as asset) {
+  <div
+    class="viewer"
+    role="dialog"
+    aria-modal="true" scrDialog (scrDialogDismiss)="closeViewer()"
+    [attr.aria-label]="assetTitle(asset)"
+    (click)="closeViewer()"
+  >
+    <header class="viewer-header" (click)="$event.stopPropagation()">
+      <div class="viewer-title">
+        <small>{{ categoryLabel(asset.category) }}</small>
+        <strong>{{ assetTitle(asset) }}</strong>
+      </div>
+
+      <div class="viewer-toolbar">
+        <button
+          type="button"
+          (click)="showPrevious()"
+          [disabled]="!canShowPrevious()"
+          [attr.aria-label]="tr('Imagen anterior')"
+        >
+          ‹
+        </button>
+
+        <button
+          type="button"
+          (click)="changeZoom(-0.25)"
+          [attr.aria-label]="tr('Alejar')"
+        >
+          −
+        </button>
+
+        <span>{{ zoom() * 100 | scrNumber: '1.0-0' }}%</span>
+
+        <button
+          type="button"
+          (click)="changeZoom(0.25)"
+          [attr.aria-label]="tr('Acercar')"
+        >
+          +
+        </button>
+
+        <button
+          type="button"
+          (click)="rotateViewer()"
+          [attr.aria-label]="tr('Rotar')"
+        >
+          ↻
+        </button>
+
+        <button
+          type="button"
+          (click)="resetViewer()"
+        >
+          
+          {{ tr('Restablecer') }}
+        </button>
+
+        <button
+          type="button"
+          (click)="showNext()"
+          [disabled]="!canShowNext()"
+          [attr.aria-label]="tr('Imagen siguiente')"
+        >
+          ›
+        </button>
+
+        <button
+          type="button"
+          class="viewer-close"
+          (click)="closeViewer()"
+        >
+          
+          {{ tr('Cerrar') }}
+        </button>
+      </div>
+    </header>
+
+    <div class="viewer-layout" (click)="$event.stopPropagation()">
+      <div class="viewer-canvas">
+        <img
+          [src]="asset.signedUrl"
+          [alt]="asset.altText || assetTitle(asset)"
+          [style.transform]="
+            'scale(' + zoom() + ') rotate(' + rotation() + 'deg)'
+          "
+        />
+      </div>
+
+      <aside class="viewer-info">
+        <h2>{{ assetTitle(asset) }}</h2>
+
+        @if (asset.description) {
+          <p>{{ asset.description }}</p>
+        }
+
+        <dl>
+          <div>
+            <dt>{{ tr('Categoría') }}</dt>
+            <dd>{{ categoryLabel(asset.category) }}</dd>
+          </div>
+
+          <div>
+            <dt>{{ tr('Resolución') }}</dt>
+            <dd>{{ assetResolution(asset) }}</dd>
+          </div>
+
+          <div>
+            <dt>{{ tr('Proporción') }}</dt>
+            <dd>{{ assetAspectRatio(asset) }}</dd>
+          </div>
+
+          <div>
+            <dt>{{ tr('Tamaño') }}</dt>
+            <dd>{{ assetSize(asset) }}</dd>
+          </div>
+
+          @if (asset.artistName) {
+            <div>
+              <dt>{{ tr('Autor o artista') }}</dt>
+              <dd>{{ asset.artistName }}</dd>
+            </div>
+          }
+
+          @if (asset.storyDate) {
+            <div>
+              <dt>{{ tr('Fecha narrativa') }}</dt>
+              <dd>{{ asset.storyDate }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (asset.tags.length > 0) {
+          <div class="viewer-tags">
+            @for (tag of asset.tags; track tag) {
+              <span>{{ tag }}</span>
+            }
+          </div>
+        }
+
+        <div class="viewer-info-actions">
+          <button type="button" (click)="edit(asset); closeViewer()">
+            
+            {{ tr('Editar datos') }}
+          </button>
+
+          <button
+            type="button"
+            (click)="download(asset)"
+            [disabled]="busyId() === asset.id"
+          >
+            
+            {{ tr('Descargar') }}
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+}
+
+@if (message(); as messageText) {
+  <button
+    type="button"
+    class="media-toast"
+    role="status"
+    aria-live="polite"
+    (click)="clearMessage()"
+  >
+    {{ messageText }}
+  </button>
+}

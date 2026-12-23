@@ -1,0 +1,99 @@
+/* Seasonal treatment is scoped to the calendar flag and never changes the
+   normal Scriptoria palette outside the event window. */
+html[data-reward-theme='halloween_coven'] {
+  --scr-bg: #100a16;
+  --scr-surface: #1d1022;
+  --scr-panel-bg: rgba(29, 16, 34, .9);
+  --scr-primary: #e87735;
+  --scr-accent: #a66cff;
+  --scr-gold: #f3bd67;
+  --scr-border: rgba(232, 119, 53, .32);
+}
+
+html[data-reward-theme='halloween_moonlit'] {
+  --scr-bg: #090816;
+  --scr-surface: #15112a;
+  --scr-panel-bg: rgba(21, 17, 42, .9);
+  --scr-primary: #b879ff;
+  --scr-accent: #ff9b52;
+  --scr-gold: #f5d58a;
+  --scr-border: rgba(184, 121, 255, .34);
+}
+
+html[data-halloween-event='true'] .vault,
+html[data-halloween-event='true'] .wardrobe {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+html[data-halloween-event='true'] .halloween-event-banner {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  margin: 0 0 14px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--scr-primary) 48%, var(--scr-border));
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(232, 119, 53, .16), rgba(116, 73, 170, .14));
+  color: var(--scr-text-primary);
+}
+
+html[data-halloween-event='true'] .halloween-event-banner img {
+  width: 100%;
+  height: 52px;
+  object-fit: contain;
+}
+
+html[data-halloween-event='true'] .halloween-event-banner div {
+  display: grid;
+  gap: 3px;
+}
+
+html[data-halloween-event='true'] .halloween-event-banner strong {
+  color: var(--scr-gold);
+  font-family: var(--scr-heading-font);
+}
+
+html[data-halloween-event='true'] .halloween-event-banner span {
+  color: var(--scr-text-secondary);
+  font-size: var(--scr-type-micro);
+}
+
+@media (max-width: 560px) {
+  html[data-halloween-event='true'] .halloween-event-banner {
+    grid-template-columns: 40px minmax(0, 1fr) 34px;
+    gap: 8px;
+    padding: 7px 10px;
+  }
+  html[data-halloween-event='true'] .halloween-event-banner img { height: 42px; }
+}
+
+html[data-halloween-event='true'] .vault::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: -1;
+  width: 150px;
+  height: 150px;
+  background: url('/assets/scriptoria/halloween/decor/cobweb-corner.png') top right / contain no-repeat;
+  opacity: .28;
+  pointer-events: none;
+}
+
+html[data-halloween-event='true'] .reward-card[data-origin='EVENT'],
+html[data-halloween-event='true'] .premium-themes {
+  background-image: linear-gradient(135deg, rgba(232, 119, 53, .08), transparent 45%), url('/assets/scriptoria/halloween/decor/dark-sparkles.png');
+  background-position: center, right 12px top 12px;
+  background-repeat: no-repeat;
+  background-size: auto, 78px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-halloween-event='true'] .reward-card[data-origin='EVENT'] {
+    background-image: linear-gradient(135deg, rgba(232, 119, 53, .08), transparent 45%);
+  }
+}

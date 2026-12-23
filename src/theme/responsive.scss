@@ -1,0 +1,87 @@
+/*
+ * Responsive foundation
+ *
+ * Components compose around three shared thresholds:
+ *   phone   <= 767px  — bottom navigation and touch-first layouts
+ *   tablet  <= 1180px — drawer navigation and compact rails
+ *   compact <= 479px  — narrow phones without a second visual system
+ *
+ * Keep route-specific grids inside their pages; consume these variables for
+ * gutters, safe areas, touch targets and transient mobile sheets.
+ */
+
+:root {
+  --scr-safe-left: env(safe-area-inset-left, 0px);
+  --scr-safe-right: env(safe-area-inset-right, 0px);
+  --scr-touch-target: 44px;
+  --scr-page-inline: clamp(16px, 3vw, 32px);
+  --scr-page-block: clamp(16px, 2vw, 30px);
+  --scr-mobile-sheet-max-block: min(82dvh, 720px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(img, video, canvas, svg) {
+  max-inline-size: 100%;
+}
+
+:where(.page, .scr-page, .shell-viewport) {
+  min-inline-size: 0;
+}
+
+/* Touch-target floors live at the end of global.scss, which is loaded after
+   this file and defines the button system these rules have to outrank. */
+
+/* A shared opt-in for dialogs that are a full modal on larger screens and a
+   keyboard-safe bottom sheet on phones. */
+@media (max-width: 767px) {
+  .scr-mobile-sheet {
+    position: fixed;
+    inset: auto var(--scr-safe-right) 0 var(--scr-safe-left);
+    z-index: 80;
+    max-block-size: var(--scr-mobile-sheet-max-block);
+    padding-bottom: max(var(--scr-space-4), var(--scr-safe-bottom));
+    overflow: auto;
+    border-radius: var(--scr-radius-xl) var(--scr-radius-xl) 0 0;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --scr-page-inline: clamp(16px, 4vw, 28px);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion='true']) {
+    /* Movement remains readable on a small screen without competing with
+       writing or a thumb-driven navigation task. */
+    --scr-duration-fast: 130ms;
+    --scr-duration: 180ms;
+    --scr-duration-moderate: 220ms;
+    --scr-duration-page: 240ms;
+    --scr-duration-overlay: 180ms;
+    --scr-duration-drawer: 220ms;
+    --scr-distance-3: 4px;
+    --scr-distance-4: 8px;
+    --scr-distance-5: 12px;
+    --scr-stagger-step: 24ms;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --scr-page-inline: 16px;
+    --scr-page-block: 16px;
+  }
+}
+
+@media (max-width: 479px) {
+  :root {
+    --scr-page-inline: 14px;
+  }
+}

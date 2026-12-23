@@ -1,0 +1,695 @@
+<ion-content [fullscreen]="true">
+  <div class="workspace-shell" data-scr-motion-page="project">
+    <div class="workspace-main">
+      @if (loading()) {
+        <div class="hub-skeleton" [attr.aria-label]="tr('Cargando proyecto')">
+          <div class="sk-hero"></div>
+          <div class="sk-metrics"></div>
+          <div class="sk-layout">
+            <div class="sk-panel"></div>
+            <div class="sk-panel"></div>
+          </div>
+        </div>
+      } @else if (error()) {
+        <app-connection-state
+          [heading]="tr('Apertura interrumpida')"
+          [message]="tr('El fallo no borra las copias locales. Puedes comprobarlas en Recuperación; no se garantiza que todo estuviera sincronizado.')"
+          [showRetry]="true"
+          [priority]="true"
+          (retry)="load()"
+        >
+          <section class="hub-state hub-error">
+            <span class="state-symbol">
+              <app-icon name="alert-triangle" size="44" />
+            </span>
+            <p class="eyebrow">{{ tr('Acceso interrumpido') }}</p>
+            <h1>{{ tr('No pudimos abrir este proyecto') }}</h1>
+            <p>{{ tr(error()) }}</p>
+            <p>{{ tr('Tipo de fallo: {p0}. No borres la caché ni reinstales la aplicación para intentar resolverlo.', {p0: (failureKind())}) }}</p>
+
+            <div class="hub-state-actions">
+              <button class="button-secondary" type="button" (click)="load()">
+                
+                {{ tr('Reintentar') }}
+              </button>
+              <a class="button-primary" routerLink="/home">{{ tr('Volver a Biblioteca') }}</a>
+              <a class="button-primary" [routerLink]="['/projects',projectId,'proteccion']">{{ tr('Recuperar copias locales') }}</a>
+              @if(failureKind()==='AUTH'){<a class="button-secondary" routerLink="/auth/login">{{ tr('Renovar acceso sin borrar cambios') }}</a>}
+            </div>
+          </section>
+        </app-connection-state>
+      } @else if (project(); as p) {
+        @if (p.config?.['recoveryState'] === 'IMAGES_PENDING') {
+          <section class="scr-panel" role="alert">
+            <h2>{{ tr('Restauración pendiente de verificar') }}</h2>
+            <p>{{ tr('La recuperación de esta obra todavía no terminó. Reanúdala y espera la comparación final antes de editarla.') }}</p>
+            <a class="scr-button" routerLink="/recovery">{{ tr('Reanudar restauración') }}</a>
+          </section>
+        }
+        @if(insightsError()){
+          <div role="status" class="hub-notice"><app-icon name="alert-circle" size="18" /><p>{{ tr('Algunos módulos o estadísticas no están disponibles. Tu manuscrito se puede abrir sin ellos.') }}</p><nav class="hub-notice-actions" [attr.aria-label]="tr('Acciones disponibles')"><a class="hub-notice-link" [routerLink]="['/projects',projectId,'documents']">{{ tr('Abrir manuscrito') }}</a><a class="hub-notice-link" [routerLink]="['/projects',projectId,'proteccion']">{{ tr('Recuperación') }}</a></nav></div>
+        }
+        <div class="hub-content" [style.--project-accent]="p.primaryColor">
+          <section class="project-hero" aria-labelledby="project-title" data-scr-motion-node="primary">
+            @if (!p.coverUrl) {
+              <app-visual-asset
+                class="hero-fallback"
+                assetKey="projectFallback"
+                [priority]="true"
+              />
+            }
+            <!-- Receives the cover travelling in from the library card or from
+                 Home, so entering a project continues the same object. -->
+            <div
+              class="hero-cover"
+              data-scr-motion-node="ambient"
+              [style.background-image]="coverImage(p)"
+              [style.view-transition-name]="'cover-' + p.id"
+              aria-hidden="true"
+            ></div>
+            <div class="hero-effects" aria-hidden="true"></div>
+
+            <div class="hero-toolbar">
+              <button
+                class="search-command"
+                type="button"
+                (click)="hubNavigateSearch()"
+                [attr.aria-label]="tr('Buscar dentro del proyecto')"
+              >
+                <app-icon name="search" size="19" />
+                <span>{{ tr('Buscar en el proyecto') }}</span>
+                <kbd>{{ tr('Ctrl K') }}</kbd>
+              </button>
+
+              <div class="top-actions">
+                <button
+                  class="icon-action"
+                  type="button"
+                  (click)="openQuickIdea()"
+                  [attr.aria-label]="tr('Capturar una idea rápida')"
+                  [title]="tr('Idea rápida')"
+                >
+                  <app-icon name="lightbulb" size="20" />
+                </button>
+
+                <button
+                  class="icon-action"
+                  type="button"
+                  [class.is-active]="p.isFavorite"
+                  (click)="toggleFavorite(p)"
+                  [attr.aria-label]="
+                    p.isFavorite ? tr('Quitar de favoritos') : tr('Añadir a favoritos')
+                  "
+                >
+                  <app-icon name="star" size="21" />
+                </button>
+
+                @if (menuOpen()) {
+                  <button
+                    type="button"
+                    class="menu-backdrop"
+                    (click)="closeMenu()"
+                    [attr.aria-label]="tr('Cerrar menú')"
+                  ></button>
+                }
+
+                <div class="top-menu-wrapper">
+                  <button
+                    class="icon-action"
+                    type="button"
+                    (click)="toggleMenu($event)"
+                    [attr.aria-label]="tr('Más acciones del proyecto')"
+                    [attr.aria-expanded]="menuOpen()"
+                    aria-controls="project-actions-menu"
+                  >
+                    <app-icon name="ellipsis" size="22" />
+                  </button>
+
+                  @if (menuOpen()) {
+                    <div class="top-menu" id="project-actions-menu" role="menu">
+                      <button type="button" (click)="editProject()">
+                        <app-icon name="pen-line" size="16" />
+                        
+                        {{ tr('Editar proyecto') }}
+                      </button>
+
+                      <button type="button" (click)="toggleFavorite(p)">
+                        <app-icon name="star" size="16" />
+                        {{
+                          p.isFavorite
+                            ? tr('Quitar favorito')
+                            : tr('Añadir a favoritos')
+                        }}
+                      </button>
+
+                      <button type="button" (click)="duplicateProject(p)">
+                        <app-icon name="copy" size="16" />
+                        
+                        {{ tr('Duplicar proyecto') }}
+                      </button>
+
+                      @for (c of collectionOptions(); track c.id) {
+                        @if ($first) {
+                          <p class="menu-label">{{ tr('Mover a colección') }}</p>
+                        }
+                        <button type="button" (click)="moveToCollection(c.id)">
+                          <app-icon
+                            [name]="projectCollectionId() === c.id ? 'check' : 'folder'"
+                            size="16"
+                          />
+                          {{ c.name }}
+                        </button>
+                      }
+
+                      @if (projectCollectionId()) {
+                        <button type="button" (click)="moveToCollection(null)">
+                          <app-icon name="x" size="16" />
+                          
+                          {{ tr('Sin colección') }}
+                        </button>
+                      }
+
+                      @if (!collectionOptions().length) {
+                        <button type="button" (click)="goToCollections()">
+                          <app-icon name="folder" size="16" />
+                          
+                          {{ tr('Crear colección') }}
+                        </button>
+                      }
+
+                      @if (p.status === 'ACTIVE') {
+                        <button
+                          type="button"
+                          (click)="setProjectStatus(p, 'ARCHIVED')"
+                        >
+                          <app-icon name="archive" size="16" />
+                          
+                          {{ tr('Archivar') }}
+                        </button>
+
+                        <button
+                          type="button"
+                          (click)="setProjectStatus(p, 'TRASHED')"
+                        >
+                          <app-icon name="trash-2" size="16" />
+                          
+                          {{ tr('Mover a papelera') }}
+                        </button>
+                      }
+
+                      @if (p.status === 'ARCHIVED') {
+                        <button
+                          type="button"
+                          (click)="setProjectStatus(p, 'ACTIVE')"
+                        >
+                          <app-icon name="archive-restore" size="16" />
+                          
+                          {{ tr('Restaurar') }}
+                        </button>
+
+                        <button
+                          type="button"
+                          (click)="setProjectStatus(p, 'TRASHED')"
+                        >
+                          <app-icon name="trash-2" size="16" />
+                          
+                          {{ tr('Mover a papelera') }}
+                        </button>
+                      }
+
+                      @if (p.status === 'TRASHED') {
+                        <button
+                          type="button"
+                          (click)="setProjectStatus(p, 'ACTIVE')"
+                        >
+                          <app-icon name="archive-restore" size="16" />
+                          
+                          {{ tr('Restaurar') }}
+                        </button>
+
+                        <button
+                          class="danger"
+                          type="button"
+                          (click)="confirmDeleteProject(p)"
+                        >
+                          <app-icon name="trash-2" size="16" />
+                          
+                          {{ tr('Eliminar definitivamente ahora') }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <button class="share-button" type="button" [attr.aria-label]="tr('Compartir proyecto')" (click)="shareProject()">
+                  <app-icon name="upload" size="17" />
+                  <span>{{ tr('Compartir') }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-body">
+              <div class="project-identity" data-scr-motion-node="heading">
+                <div class="project-badges">
+                  <span>{{ typeLabel(p.projectType) }}</span>
+                  <span [class]="'status-' + p.status.toLowerCase()">
+                    {{ statusLabel(p.status) }}
+                  </span>
+                </div>
+
+                <p class="eyebrow">{{ tr('Centro creativo del proyecto') }}</p>
+                <h1 id="project-title" [style.view-transition-name]="'project-title-' + p.id">{{ p.title }}</h1>
+                <p class="hero-subtitle">{{ hubSubtitle() }}</p>
+
+                <div class="hero-actions">
+                  @if (resumeItems()[0]; as firstItem) {
+                    <a
+                      class="button-primary"
+                      [routerLink]="firstItem.route"
+                      (click)="releaseFocus()"
+                    >
+                      <app-icon name="book-open" size="17" />
+                      
+                      {{ tr('Continuar trabajando') }}
+                    </a>
+                  } @else {
+                    <a
+                      class="button-primary"
+                      routerLink="/projects/{{ projectId }}/characters"
+                    >
+                      <app-icon name="plus" size="17" />
+                      
+                      {{ tr('Empezar a construir') }}
+                    </a>
+                  }
+
+                  <button
+                    class="button-secondary"
+                    type="button"
+                    (click)="openQuickIdea()"
+                  >
+                    <app-icon name="lightbulb" size="17" />
+                    
+                    {{ tr('Capturar idea') }}
+                  </button>
+                  <a
+                    class="button-secondary"
+                    [routerLink]="['/projects', projectId, 'continuidad']"
+                    [queryParams]="{ deep: 1, from: 'project' }"
+                  >
+                    <app-icon name="scan-search" size="17" />
+                    
+                    {{ tr('Compilar historia') }}
+                  </a>
+                </div>
+              </div>
+
+              @if (hubProgress() > 0 && !insightsError()) {
+                <aside class="progress-card">
+                  <div
+                    class="progress-ring"
+                    [attr.aria-label]="tr('{p0}% completado', {p0: (hubProgress())})"
+                  >
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="progress-track" cx="50" cy="50" r="42" />
+                      <circle
+                        class="progress-value"
+                        cx="50"
+                        cy="50"
+                        r="42"
+                        stroke-dasharray="263.89"
+                        [style.stroke-dashoffset]="
+                          263.89 - (263.89 * hubProgress()) / 100
+                        "
+                      />
+                    </svg>
+                    <strong>{{ hubProgress() }}%</strong>
+                  </div>
+
+                  <div class="progress-copy">
+                    <span>{{ tr('Progreso general') }}</span>
+                    <strong>{{ progressMessage() }}</strong>
+                    <small>
+                      {{ tr('{p0} de {p1} módulos tienen contenido.', {p0: (populatedModuleCount()), p1: (visibleModules().length)}) }}</small>
+                  </div>
+                </aside>
+              }
+            </div>
+          </section>
+
+          @if (insightsError(); as insightsErrorMessage) {
+            <section class="hub-state hub-partial-error" role="alert">
+              <app-icon name="alert-triangle" size="34" />
+              <div>
+                <h2>{{ tr('No pudimos cargar el resumen del proyecto') }}</h2>
+                <p>{{ insightsErrorMessage }}</p>
+              </div>
+              <button class="button-secondary" type="button" (click)="loadInsights()">
+                
+                {{ tr('Reintentar resumen') }}
+              </button>
+            </section>
+          } @else {
+          <scr-advanced-section [label]="tr('Cifras del proyecto')"><section class="metrics-grid" [attr.aria-label]="tr('Resumen del proyecto')" data-scr-motion-node="panel">
+            @for (metric of hubMetrics(); track metric.label) {
+              <article class="metric-card" data-scr-motion-node="card">
+                <span class="metric-icon">
+                  <app-icon [name]="metric.icon" size="20" />
+                </span>
+
+                <span class="metric-copy">
+                  <strong>{{ metric.value }}</strong>
+                  <span>{{ tr(metric.label) }}</span>
+                  <small>{{ metric.helper }}</small>
+                </span>
+              </article>
+            }
+          </section></scr-advanced-section>
+
+          <section class="dashboard-layout" data-scr-motion-node="panel">
+            <div class="dashboard-primary">
+              <section class="hub-panel continue-panel" data-scr-motion-node="panel">
+                <header class="section-heading">
+                  <div>
+                    <p class="eyebrow">{{ tr('Regresa al flujo') }}</p>
+                    <h2>{{ tr('Continúa donde quedaste') }}</h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="section-action"
+                    (click)="hubNavigateSearch()"
+                  >
+                    
+                    {{ tr('Buscar contenido') }}
+                    <span>→</span>
+                  </button>
+                </header>
+
+                @if (hasResume()) {
+                  <div class="continue-grid">
+                    @for (item of resumeItems(); track item.label) {
+                      <a
+                        class="continue-card"
+                        data-scr-motion-node="card"
+                        [routerLink]="item.route"
+                        (click)="releaseFocus()"
+                      >
+                        <span class="continue-icon">
+                          <app-icon [name]="item.icon" size="22" />
+                        </span>
+
+                        <span class="continue-copy">
+                          <small>{{ tr(item.label) }}</small>
+                          <strong>{{ item.subtitle }}</strong>
+                          <span>{{ tr('Abrir y continuar') }}</span>
+                        </span>
+
+                        <span class="card-arrow">→</span>
+                      </a>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-section compact-empty">
+                    <span class="empty-symbol">
+                      <app-icon name="book-open" size="28" />
+                    </span>
+                    <div>
+                      <strong>{{ tr('Aún no hay contenido reciente') }}</strong>
+                      <p>
+                        
+                        {{ tr('Crea el primer elemento del proyecto y aparecerá aquí para que puedas retomarlo rápidamente.') }}
+                      </p>
+                    </div>
+                  </div>
+                }
+              </section>
+
+              <section class="hub-panel modules-panel" data-scr-motion-node="panel">
+                <header class="section-heading">
+                  <div>
+                    <p class="eyebrow">{{ tr('Arquitectura del proyecto') }}</p>
+                    <h2>{{ tr('Tus espacios creativos') }}</h2>
+                  </div>
+
+                  <a class="section-action" [routerLink]="['/projects', projectId, 'modules', 'library']">{{ tr('+ Agregar sección') }}</a>
+                  <a class="section-action" [routerLink]="['/projects', projectId, 'modules']">{{ tr('Organizar') }}</a>
+                </header>
+
+                @if (visibleModules().length > 0) {
+                  <div class="modules-grid">
+                    @for (module of visibleModules(); track module.moduleId) {
+                      <a
+                        class="module-card"
+                        data-scr-motion-node="card"
+                        [class.is-empty]="module.isEmpty"
+                        [ngClass]="moduleTone(module)"
+                        [routerLink]="moduleRoute(module)"
+                        [queryParams]="moduleQuery(module)"
+                        (click)="releaseFocus()"
+                      >
+                        <span class="module-topline">
+                          <span class="module-icon">
+                            <app-icon [name]="moduleIcon(module)" size="21" />
+                          </span>
+
+                          @if (module.isFavorite) {
+                            <app-icon class="module-favorite" name="star" size="15" />
+                          }
+                        </span>
+
+                        <span class="module-copy">
+                          <small>{{ tr('{p0} elementos', {p0: (module.itemCount)}) }}</small>
+                          <strong>{{ moduleLabel(module) }}</strong>
+                          <p>{{ moduleDerivedDescription(module) }}</p>
+                        </span>
+
+                        <span class="module-footer">
+                          <span>{{ module.isEmpty ? tr('Comenzar') : tr('Explorar') }}</span>
+                          <span>→</span>
+                        </span>
+                      </a>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-section compact-empty">
+                    <span class="empty-symbol">
+                      <app-icon name="shapes" size="28" />
+                    </span>
+                    <div>
+                      <strong>{{ tr('El proyecto todavía no tiene módulos visibles') }}</strong>
+                      <p>
+                        
+                        {{ tr('Gestiona el proyecto para añadir capítulos, personajes, lugares, tramas y otras herramientas.') }}
+                      </p>
+                    </div>
+                  </div>
+                }
+              </section>
+            </div>
+
+            <aside class="dashboard-sidebar">
+              <section class="side-card next-step-card">
+                <p class="eyebrow">{{ tr('Siguiente paso recomendado') }}</p>
+                <span class="next-step-icon">
+                  <app-icon [name]="nextStep().icon" size="24" />
+                </span>
+                <h2>{{ nextStep().title }}</h2>
+                <p>{{ nextStep().description }}</p>
+
+                <a
+                  class="button-primary full-width"
+                  [routerLink]="nextStepLink()"
+                  [queryParams]="nextStepQuery()"
+                >
+                  {{ nextStep().action }}
+                  <span>→</span>
+                </a>
+              </section>
+
+              <section class="side-card quick-start-card">
+                <header>
+                  <div>
+                    <p class="eyebrow">{{ tr('Arranque rápido') }}</p>
+                    <h2>{{ tr('Crear sin salir del Hub') }}</h2>
+                  </div>
+                </header>
+
+                <div class="quick-start-grid">
+                  <button
+                    type="button"
+                    (click)="createStarter('CHARACTER')"
+                    [disabled]="creating()"
+                  >
+                    <app-icon name="user-round" size="19" />
+                    <span>{{ tr('Personaje') }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="createStarter('PLACE')"
+                    [disabled]="creating()"
+                  >
+                    <app-icon name="map-pin" size="19" />
+                    <span>{{ tr('Lugar') }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="createStarter('CONFLICT')"
+                    [disabled]="creating()"
+                  >
+                    <app-icon name="list-tree" size="19" />
+                    <span>{{ tr('Conflicto') }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="createStarter('SCENE')"
+                    [disabled]="creating()"
+                  >
+                    <app-icon name="clapperboard" size="19" />
+                    <span>{{ tr('Escena') }}</span>
+                  </button>
+
+                  <a
+                    class="quick-start-link"
+                    [routerLink]="['/projects', projectId, 'story-cards']"
+                    (click)="releaseFocus()"
+                  >
+                    <app-icon name="layers" size="19" />
+                    <span>{{ tr('Story Cards') }}</span>
+                  </a>
+                </div>
+
+                <button
+                  type="button"
+                  class="idea-capture"
+                  (click)="openQuickIdea()"
+                >
+                  <span class="idea-icon">
+                    <app-icon name="lightbulb" size="19" />
+                  </span>
+                  <span>
+                    <strong>{{ tr('Idea rápida') }}</strong>
+                    <small>{{ tr('Guárdala antes de que se pierda') }}</small>
+                  </span>
+                  <span>→</span>
+                </button>
+              </section>
+
+              <scr-advanced-section [label]="tr('Continuidad y estructura')"><section class="side-card pulse-card">
+                <header class="pulse-heading">
+                  <div>
+                    <p class="eyebrow">{{ tr('Pulso del proyecto') }}</p>
+                    <h2>{{ tr('Estado estructural') }}</h2>
+                  </div>
+                  <strong>{{ moduleCoverage() }}%</strong>
+                </header>
+
+                <div class="coverage-track">
+                  <span [style.width.%]="moduleCoverage()"></span>
+                </div>
+
+                <ul class="pulse-list">
+                  <li>
+                    <span>{{ tr('Módulos visibles') }}</span>
+                    <strong>{{ visibleModules().length }}</strong>
+                  </li>
+                  <li>
+                    <span>{{ tr('Con contenido') }}</span>
+                    <strong>{{ populatedModuleCount() }}</strong>
+                  </li>
+                  <li>
+                    <span>{{ tr('Por comenzar') }}</span>
+                    <strong>{{ emptyModuleCount() }}</strong>
+                  </li>
+                  <li>
+                    <span>{{ tr('Elementos totales') }}</span>
+                    <strong>{{ formatNumber(totalItems()) }}</strong>
+                  </li>
+                </ul>
+              </section></scr-advanced-section>
+            </aside>
+          </section>
+
+          <scr-advanced-section [label]="tr('Actividad reciente')"><section class="hub-panel activity-panel">
+            <header class="section-heading">
+              <div>
+                <p class="eyebrow">{{ tr('Historial del proyecto') }}</p>
+                <h2>{{ tr('Actividad reciente') }}</h2>
+              </div>
+
+              <span class="activity-counter">
+                {{ tr('{p0} movimientos', {p0: (hubActivityItems().length)}) }}</span>
+            </header>
+
+            @if (visibleActivityItems().length > 0) {
+              <div class="activity-list">
+                @for (item of visibleActivityItems(); track item.id) {
+                  <a
+                    class="activity-item"
+                    [routerLink]="item.route ?? ['/projects', projectId]"
+                    (click)="releaseFocus()"
+                  >
+                    <span class="activity-icon">
+                      <app-icon [name]="item.icon" size="20" />
+                    </span>
+
+                    <span class="activity-copy">
+                      <strong>{{ item.description }}</strong>
+                      <small>{{ item.subtitle }}</small>
+                    </span>
+
+                    <time>{{ item.time }}</time>
+                    <span class="activity-arrow">→</span>
+                  </a>
+                }
+              </div>
+
+              @if (hasMoreActivity()) {
+                <button
+                  type="button"
+                  class="show-more-button"
+                  (click)="showMoreActivity()"
+                >
+                  
+                  {{ tr('Mostrar más actividad') }}
+                </button>
+              }
+            } @else {
+              <div class="empty-section activity-empty">
+                <span class="empty-symbol">
+                  <app-icon name="timeline" size="28" />
+                </span>
+                <div>
+                  <strong>{{ tr('Todavía no hay actividad registrada') }}</strong>
+                  <p>
+                    
+                    {{ tr('Las creaciones, ediciones y movimientos importantes del proyecto aparecerán en esta línea de tiempo.') }}
+                  </p>
+                </div>
+              </div>
+            }
+          </section></scr-advanced-section>
+          }
+        </div>
+      }
+
+      <app-project-health class="hub-health" [projectId]="projectId" />
+    </div>
+  </div>
+</ion-content>
+
+@if (message(); as messageText) {
+  <button
+    class="hub-toast"
+    type="button"
+    (click)="clearMessage()"
+    role="status"
+    aria-live="polite"
+  >
+    <app-icon name="sparkles" size="16" />
+    {{ messageText }}
+  </button>
+}

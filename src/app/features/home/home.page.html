@@ -1,0 +1,661 @@
+<!--
+  ion-content is the route's single vertical scroller. The shell hands it a
+  bounded, `overflow: hidden` flex slot, and global.scss gives it the bottom
+  padding that clears the fixed mobile nav plus the Android safe area.
+-->
+<ion-content [fullscreen]="true">
+<div class="scr-page home" data-scr-motion-page="home">
+  <div class="home-wash" aria-hidden="true" data-scr-motion-node="ambient"></div>
+
+  <!-- ═══ Saludo editorial ═══════════════════════════════════════ -->
+  <header class="salute" data-scr-motion-node="heading">
+    <div class="salute-copy">
+      <p class="scr-eyebrow salute-date">
+        <app-icon name="feather" size="13" />
+        {{ todayLabel() }}
+      </p>
+
+      <h1 class="salute-title">{{ greeting() }}, <em>{{ displayName() }}</em></h1>
+      <p class="salute-tagline">{{ tr('Tus ideas. Tu mundo. Tu historia.') }}</p>
+    </div>
+
+    <nav class="salute-actions" [attr.aria-label]="tr('Acciones del estudio')">
+      <a class="scr-button is-ghost" routerLink="/projects" data-scr-motion-hover data-scr-motion-press>
+        <app-icon name="library" size="16" />
+        
+        {{ tr('Biblioteca') }}
+      </a>
+      <a class="scr-button is-secondary" routerLink="/projects/new/type" data-scr-motion-hover data-scr-motion-press>
+        <app-icon name="plus" size="16" />
+        
+        {{ tr('Nuevo proyecto') }}
+      </a>
+    </nav>
+  </header>
+
+  <!-- ═══ Avisos ════════════════════════════════════════════════ -->
+  @if (error(); as message) {
+    <div class="notice is-danger" role="alert">
+      <app-icon name="alert-triangle" size="18" />
+      <p>{{ tr(message) }}</p>
+      <button type="button" class="scr-button is-secondary" (click)="load()">{{ tr('Reintentar') }}</button>
+    </div>
+  } @else if (partialError(); as message) {
+    <div class="notice is-warning" role="status">
+      <app-icon name="alert-circle" size="18" />
+      <p>{{ tr(message) }}</p>
+      <button type="button" class="scr-button is-ghost" (click)="load()">{{ tr('Reintentar') }}</button>
+    </div>
+  }
+
+  <!-- ═══ Cargando ══════════════════════════════════════════════ -->
+  @if (loading()) {
+    <div class="home-layout" aria-busy="true">
+      <div class="home-main">
+        <div class="sk sk-hero"></div>
+        <div class="sk sk-block"></div>
+        <div class="sk sk-block"></div>
+      </div>
+      <div class="home-rail">
+        <div class="sk sk-panel"></div>
+        <div class="sk sk-panel"></div>
+      </div>
+    </div>
+  } @else if (error()) {
+    <app-connection-state
+      [heading]="tr('Tu estudio necesita conexión')"
+      [message]="tr('No pudimos actualizar tus proyectos ni tu progreso. Cuando vuelvas a conectarte, seguiremos desde aquí.')"
+      [showRetry]="true"
+      (retry)="load()"
+    >
+      <app-empty-state
+        class="home-empty"
+        [heading]="tr('No pudimos abrir tu estudio')"
+        [message]="tr('Revisa tu conexión y vuelve a intentarlo. Tus proyectos no se han modificado.')"
+        icon="alert-triangle"
+      />
+    </app-connection-state>
+  } @else if (!hasProjects()) {
+    <!-- ═══ Estudio vacío ═══════════════════════════════════════ -->
+    <section class="new-writer-welcome" data-scr-motion-welcome aria-labelledby="new-writer-welcome-title">
+      <div class="welcome-orbit" data-scr-motion-welcome-orbit aria-hidden="true">
+        <span class="welcome-orbit-ring"></span>
+        <span class="welcome-orbit-core"><app-icon name="feather" size="28" /></span>
+        <span class="welcome-star star-one" data-scr-motion-welcome-star>✦</span>
+        <span class="welcome-star star-two" data-scr-motion-welcome-star>✦</span>
+        <span class="welcome-star star-three" data-scr-motion-welcome-star>✦</span>
+      </div>
+
+      <div class="welcome-copy" data-scr-motion-welcome-copy>
+        <p class="scr-eyebrow"><app-icon name="sparkles" size="13" />  {{ tr('Bienvenido a Scriptoria') }}</p>
+        <h2 id="new-writer-welcome-title">{{ tr('Tu primera página está esperando.') }}</h2>
+        <p>{{ tr('Da forma a una historia, un mundo o un elenco. Aquí cada idea encontrará su lugar para crecer.') }}</p>
+      </div>
+
+      <ol class="welcome-steps" [attr.aria-label]="tr('Tu primer recorrido')">
+        <li data-scr-motion-welcome-step><app-icon name="book-open" size="17" /><span><strong>{{ tr('1. Crea una obra') }}</strong><small>{{ tr('Elige el formato que quieres contar.') }}</small></span></li>
+        <li data-scr-motion-welcome-step><app-icon name="users-round" size="17" /><span><strong>{{ tr('2. Dale vida a tu mundo') }}</strong><small>{{ tr('Personajes, lugares y conflictos.') }}</small></span></li>
+        <li data-scr-motion-welcome-step><app-icon name="pen-tool" size="17" /><span><strong>{{ tr('3. Empieza a escribir') }}</strong><small>{{ tr('Tu progreso quedará contigo.') }}</small></span></li>
+      </ol>
+
+      <a
+        class="scr-button is-primary welcome-action"
+        [routerLink]="['/projects', 'new', 'type']"
+        data-scr-motion-welcome-action
+        data-scr-motion-hover
+        data-scr-motion-press
+      >
+        <app-icon name="sparkles" size="17" />
+        
+        {{ tr('Crear mi primera historia') }}
+      </a>
+    </section>
+  } @else {
+    <div class="home-layout">
+      <!-- ═══════════ Columna principal ═══════════════════════════ -->
+      <div class="home-main">
+        <!-- ── Sesión en curso ─────────────────────────────────── -->
+        @if (activeSession(); as session) {
+          <button type="button" class="session-strip" (click)="openSession(session)">
+            <span class="session-pulse" aria-hidden="true"></span>
+            <span class="session-copy">
+              <strong>{{ tr('Sesión de escritura en curso') }}</strong>
+              <small>
+                {{ tr('{p0} activos · {p1} palabras escritas', {p0: (sessionDuration(session)), p1: (session.wordsWritten | scrNumber)}) }}</small>
+            </span>
+            <app-icon name="arrow-right" size="18" />
+          </button>
+        } @else if (recentSession(); as session) {
+          <button type="button" class="session-strip is-recent" (click)="openSession(session)">
+            <app-icon name="clock" size="16" />
+            <span class="session-copy">
+              <strong>{{ tr('Tu última sesión') }}</strong>
+              <small>
+                {{ tr('{p0} palabras · {p1} · {p2}', {p0: (session.wordsWritten | scrNumber), p1: (sessionDuration(session)), p2: (relativeDate(session.endedAt || session.updatedAt))}) }}</small>
+            </span>
+            <app-icon name="arrow-right" size="18" />
+          </button>
+        }
+
+        <!-- ── Continuar escribiendo (pieza dominante) ─────────── -->
+        @if (continueProject(); as project) {
+          <section class="continue" aria-labelledby="continue-title" data-scr-motion-node="primary" data-scr-motion-hover>
+            <div class="continue-backdrop" aria-hidden="true">
+              <app-visual-asset assetKey="homeHero" [priority]="true" />
+            </div>
+
+            <app-project-cover
+              class="continue-cover"
+              [url]="projectCardImageUrl(project)"
+              [tint]="project.primaryColor"
+              [icon]="project.icon || 'book-open'"
+              [style.view-transition-name]="'cover-' + project.id"
+            />
+
+            <div class="continue-body">
+              <p class="scr-eyebrow">
+                <app-icon name="book-marked" size="13" />
+                
+                {{ tr('Continuar escribiendo') }}
+              </p>
+
+              <h2 id="continue-title" class="continue-project">{{ project.title }}</h2>
+
+              <p class="continue-document">
+                <app-icon name="file-pen-line" size="15" />
+                <span class="scr-truncate">{{ continueSubtitle() }}</span>
+              </p>
+
+              @if (continueDocument(); as document) {
+                <p class="continue-meta">
+                  <span>{{ tr('{p0} palabras', {p0: (document.wordCount | scrNumber)}) }}</span>
+                  @if (document.writingStatus) { <span aria-hidden="true">·</span> <span>{{ writingStatusLabel(document.writingStatus) }}</span> }
+                  <span aria-hidden="true">·</span> <span>{{ relativeDate(document.updatedAt) }}</span></p>
+              } @else {
+                <p class="continue-meta">
+                  {{ tr('Última visita {p0}', {p0: (relativeDate(project.lastOpenedAt || project.updatedAt))}) }}</p>
+              }
+
+              <app-progress-bar
+                class="continue-progress"
+                [value]="project.progress"
+                [label]="tr('Progreso de la obra')"
+                [showValue]="true"
+                tone="accent"
+              />
+
+              <div class="continue-actions">
+                <button type="button" class="scr-button is-primary" (click)="continueWriting()" data-scr-motion-press>
+                  <app-icon name="pen-tool" size="17" />
+                  @if (continueDocument()) {  {{ tr('Seguir escribiendo') }} } @else {  {{ tr('Abrir el manuscrito') }} }
+                </button>
+
+                <button type="button" class="scr-button is-ghost" (click)="openProject(project)" data-scr-motion-press>
+                  
+                  {{ tr('Ir al proyecto') }}
+                  <app-icon name="arrow-up-right" size="15" />
+                </button>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- ── Capítulos recientes ─────────────────────────────── -->
+        <section class="block" data-scr-motion-node="panel">
+          <app-section-header [label]="tr('Capítulos recientes')" icon="book-text">
+            @if (continueProject(); as project) {
+              <a class="block-link" [routerLink]="['/projects', project.id, 'documents']">
+                
+                {{ tr('Ver todos') }} <app-icon name="chevron-right" size="14" />
+              </a>
+            }
+          </app-section-header>
+
+          <!-- Lo que la obra te espera. Tira de la historia, no del punto: es
+               lo único que sigue funcionando cuando las medallas aburren. -->
+          @if (narrativeDebts().length) {
+            <ul class="debt-list">
+              @for (debt of narrativeDebts(); track debt.id) {
+                <li class="debt-row" [attr.data-kind]="debt.kind">
+                  <a class="debt-link" [routerLink]="['/projects', debt.projectId, 'documents', debt.documentId]">
+                    <span class="debt-copy">
+                      <strong class="scr-truncate">{{ debt.title }}</strong>
+                      <small>{{ debt.projectTitle }} · {{ debt.message }}</small>
+                    </span>
+                    <app-icon name="chevron-right" size="14" />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (recentChapters().length) {
+            <ol class="chapter-list">
+              @for (item of recentChapters(); track item.document.id; let index = $index) {
+                <li class="chapter-row" data-scr-motion-node="card">
+                  <a
+                    class="chapter-link"
+                    [routerLink]="['/projects', item.project.id, 'documents', item.document.id]"
+                  >
+                    <span class="chapter-index" aria-hidden="true">{{ index + 1 }}</span>
+
+                    <span class="chapter-copy">
+                      <!-- Travels into the manuscript's own title. -->
+                      <strong
+                        class="scr-truncate"
+                        [style.view-transition-name]="'doc-title-' + item.document.id"
+                      >{{ item.document.title }}</strong>
+                      <small>
+                        {{ tr('{p0} · {p1} palabras · {p2}', {p0: (item.project.title), p1: (item.document.wordCount | scrNumber), p2: (relativeDate(item.document.updatedAt))}) }}</small>
+                    </span>
+
+                    @if (item.document.writingStatus) {
+                      <app-status-badge
+                        [label]="writingStatusLabel(item.document.writingStatus)"
+                        [tone]="writingStatusTone(item.document.writingStatus)"
+                      />
+                    }
+                  </a>
+                </li>
+              }
+            </ol>
+          } @else {
+            <app-empty-state
+              [compact]="true"
+              [heading]="tr('Ningún capítulo abierto')"
+              [message]="tr('Cuando empieces un capítulo aparecerá aquí para retomarlo de un clic.')"
+              icon="scroll-text"
+            />
+          }
+        </section>
+
+        <!-- Financiación: siempre por debajo de «Continuar escribiendo» y de
+             los capítulos. Nunca compite con la tarea principal. -->
+        <app-ad-slot placement="HOME_NATIVE" />
+
+        <!-- ── Actividad reciente ──────────────────────────────── -->
+        <section class="block" data-scr-motion-node="secondary">
+          <app-section-header [label]="tr('Lo que ocurrió')" icon="activity" />
+
+          @if (recentActivity().length) {
+            <ul class="timeline">
+              @for (item of recentActivity(); track item.activity.id) {
+                <li class="timeline-item">
+                  <button type="button" class="timeline-button" (click)="openActivity(item)">
+                    <span class="timeline-node" aria-hidden="true">
+                      <app-icon [name]="activityIcon(item.activity)" size="14" />
+                    </span>
+
+                    <span class="timeline-copy">
+                      <strong class="scr-truncate">{{ item.activity.title }}</strong>
+                      <small class="scr-truncate">{{ item.activity.description }}</small>
+                    </span>
+
+                    <time class="timeline-when">{{ relativeDate(item.activity.occurredAt) }}</time>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              [compact]="true"
+              [heading]="tr('Todavía sin rastro')"
+              [message]="tr('Cada personaje, escena o idea que crees quedará registrado en esta línea.')"
+              icon="orbit"
+            />
+          }
+        </section>
+      </div>
+
+      <!-- ═══════════ Raíl de contexto ════════════════════════════ -->
+      <aside class="home-rail" data-scr-motion-node="rail">
+        <!-- ── Identidad ───────────────────────────────────────── -->
+        <!-- Desktop only: the sidebar footer already carries a compact
+             profile, and on phones the Perfil tab owns this entirely. -->
+        <a
+          class="panel identity-card"
+          routerLink="/profile"
+          [attr.aria-label]="tr('Perfil de {p0}', {p0: (displayName())})"
+        >
+          @if (levelInfo(); as level) {
+            <app-level-medallion
+              class="identity-medallion"
+              [level]="level.level"
+              [progressPercent]="level.progressPercent"
+              [rank]="rank()?.rank ?? 0"
+              [rankName]="rank()?.name ?? ''"
+              [size]="60"
+            />
+          } @else {
+            <app-profile-avatar
+              class="identity-avatar"
+              [url]="avatarUrl()"
+              [initials]="initials()"
+              [size]="56"
+            />
+          }
+
+          <span class="identity-copy">
+            <strong class="identity-name">{{ displayName() }}</strong>
+
+            <!-- Etiqueta cosmética. No concede ningún permiso. -->
+            @if (entitlements.isSupporter()) {
+              <span class="identity-supporter">
+                <app-icon name="scr-achievement" size="12" />
+                {{ entitlements.supporterLabel }}
+              </span>
+            }
+
+            @if (rank(); as rankInfo) {
+              <span class="identity-rank">
+                @if (levelInfo(); as level) {
+                  <span>{{ tr('Nivel {p0}', {p0: (level.level)}) }}</span>
+                  <span aria-hidden="true">·</span>
+                }
+                <span>{{ rankInfo.name }}</span>
+              </span>
+            }
+
+            @if (equippedTitle(); as title) {
+              <span class="identity-title">
+                <app-writer-asset [writerKey]="title.key" [size]="24" [equipped]="true" />
+                {{ title.name }}
+              </span>
+            } @else {
+              <span class="identity-title is-empty">{{ tr('Sin título equipado') }}</span>
+            }
+
+            @if (levelInfo(); as level) {
+              <small class="identity-meta">
+                {{ tr('{p0} / {p1} XP · {p2}% al siguiente nivel', {p0: (level.currentXp | scrNumber), p1: (nextLevelXp() | scrNumber), p2: (level.progressPercent)}) }}</small>
+            } @else {
+              <small class="identity-meta">{{ tr('Ver tu perfil') }}</small>
+            }
+          </span>
+        </a>
+
+        <!-- Luma y Folio comparten el raíl sin competir con la escritura. En
+             móvil esta pieza vive en el carrusel horizontal de contexto. -->
+        <a class="panel companions-card" routerLink="/mascotas" [attr.aria-label]="tr('Abrir Luma y Folio')">
+          <span class="companions-heading">
+            <span>
+              <small>{{ tr('Compañeros del Taller') }}</small>
+              <strong>{{ tr('Luma y Folio') }}</strong>
+            </span>
+            <app-icon name="chevron-right" size="16" />
+          </span>
+
+          <span class="companions-duo">
+            @for (key of mascotKeys; track key) {
+              <span class="companion-mini" [class.is-hatched]="mascotState(key) === 'HATCHED'">
+                <app-mascot-avatar
+                  [mascot]="key"
+                  [state]="mascotState(key)"
+                  [variant]="mascotState(key) === 'HATCHED' ? 'tiny-icon' : 'egg-closed'"
+                  [accessoryTokens]="mascotAccessoryTokens(key)"
+                />
+                <span>
+                  <strong>{{ mascotIdentities[key].name }}</strong>
+                  <small>{{ mascotStatus(key) }}</small>
+                </span>
+              </span>
+            }
+          </span>
+
+          @if (mascots.pendingHatch(); as newborn) {
+            <span class="hatch-notice">
+              <app-icon name="sparkles" size="13" />
+              {{ tr('{p0} acaba de despertar', {p0: (mascotIdentities[newborn].name)}) }}</span>
+          }
+        </a>
+
+        <!-- ── Racha ────────────────────────────────────────────── -->
+        @if (streak(); as streakInfo) {
+          <section class="panel streak-panel is-atmospheric" data-scr-motion-node="panel" data-scr-motion-anchor="progression">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeStreakAtmosphere" />
+            <app-section-header [label]="tr('Tu racha')" icon="flame" />
+
+            <div class="streak-head">
+              <span class="streak-signature" [attr.aria-label]="tr('Emblema de constancia')" data-scr-motion-streak-emblem>
+                <app-visual-asset assetKey="streakSeal" />
+              </span>
+              <span class="streak-count">
+                <strong>{{ streakInfo.daily }}</strong>
+                <small>{{ tr('{p0} seguidos', {p0: (streakInfo.daily === 1 ? tr('día') : tr('días'))}) }}</small>
+              </span>
+
+              @if (streakInfo.bestDaily > 0) {
+                <app-status-badge
+                  tone="gold"
+                  icon="trophy"
+                  [label]="tr('Récord {p0}', {p0: (streakInfo.bestDaily)})"
+                />
+              }
+            </div>
+
+            <!-- La meta de hoy sale de su propia media, y el mínimo de rescate
+                 le da una salida al día malo que no es rendirse. -->
+            @if (todayGoal(); as goal) {
+              <div class="today-goal" [attr.data-outcome]="goal.outcome">
+                <div class="today-goal-line">
+                  <span class="today-goal-words">
+                    <strong>{{ goal.writtenToday }}</strong> {{ tr('/ {p0} palabras hoy', {p0: (goal.words)}) }}</span>
+                  @switch (goal.outcome) {
+                    @case ('MET') { <span class="today-goal-note is-met">{{ tr('Meta cumplida') }}</span> }
+                    @case ('RESCUED') { <span class="today-goal-note is-rescued">{{ tr('El día ya cuenta') }}</span> }
+                    @default {
+                      <span class="today-goal-note">
+                        {{ tr('Con {p0} más, el día cuenta', {p0: (wordsToRescue())}) }}</span>
+                    }
+                  }
+                </div>
+                <span class="today-goal-bar" aria-hidden="true">
+                  <span [style.width.%]="goal.percent"></span>
+                </span>
+              </div>
+            }
+
+            <ol class="streak-week">
+              @for (dot of streakWeekDots(); track $index; let dayIndex = $index) {
+                <li
+                  class="streak-day"
+                  [class.is-active]="dot.active"
+                  [class.is-today]="dot.isToday"
+                  [class.is-future]="dot.isFuture"
+                  [style.--scr-day-index]="dayIndex"
+                  [attr.data-scr-motion-streak-day]="dot.active ? '' : null"
+                  [attr.data-scr-motion-node]="dot.active ? 'card' : null"
+                >
+                  <span class="streak-dot" aria-hidden="true">
+                    @if (dot.active) {
+                      <app-icon [name]="dot.isToday ? 'sparkles' : 'pen-tool'" size="12" />
+                    }
+                  </span>
+                  <small>{{ dot.label }}</small>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+
+        <!-- ── Objetivos ───────────────────────────────────────── -->
+        @if (dailyGoalItems().length) {
+          <section class="panel is-atmospheric goals-panel" data-scr-motion-node="panel">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeGoalsAtmosphere" />
+            <app-section-header [label]="tr('Objetivos')" icon="target">
+              <a class="block-link" routerLink="/gamification/goals">
+                
+                {{ tr('Ajustar') }} <app-icon name="chevron-right" size="14" />
+              </a>
+            </app-section-header>
+
+            <ul class="goal-list">
+              @for (goal of dailyGoalItems(); track goal.label) {
+                <li class="goal-row" [class.is-done]="goal.percent >= 100" [attr.data-scr-motion-goal]="goal.percent >= 100 ? '' : null">
+                  <span class="goal-head">
+                    <app-icon [name]="goal.icon" size="15" />
+                    <span class="goal-label">{{ goal.label }}</span>
+                    @if (goal.percent >= 100) {
+                      <app-icon class="goal-check" name="check-circle" size="15" />
+                    }
+                  </span>
+
+                  <app-progress-bar
+                    [value]="goal.percent"
+                    [ariaLabel]="goal.label"
+                    [valueLabel]="formatNumber(goal.current) + ' / ' + formatNumber(goal.target)"
+                    [showValue]="true"
+                    [tone]="goal.percent >= 100 ? 'success' : 'accent'"
+                  />
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <!-- ── Revisión ────────────────────────────────────────── -->
+        @if (continueProject(); as project) {
+          <section class="panel review-panel is-atmospheric" data-scr-motion-node="panel">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeReviewAtmosphere" />
+            <app-section-header [label]="tr('Revisión')" icon="check-square" />
+
+            @if (reviewOpenCount() > 0) {
+              <p class="review-copy">
+                <strong>{{ reviewOpenLabel() }}</strong>
+                {{ tr('{p0} tu relectura.', {p0: (reviewOpenCount() === 1 ? tr('pasaje espera') : tr('pasajes esperan'))}) }}</p>
+            } @else {
+              <p class="review-copy is-clear">
+                <app-icon name="shield-check" size="16" />
+                
+                {{ tr('Sin pendientes de revisión.') }}
+              </p>
+            }
+
+            <a
+              class="scr-button is-secondary is-block"
+              [routerLink]="['/projects', project.id, 'review']"
+            >
+              
+              {{ tr('Abrir centro de revisión') }}
+            </a>
+          </section>
+        }
+
+        <!-- ── La semana ───────────────────────────────────────── -->
+        @if (weekly(); as week) {
+          <scr-advanced-section [label]="tr('Actividad de la semana')"><section class="panel is-atmospheric week-panel" data-scr-motion-node="panel">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeWeekAtmosphere" />
+            <app-section-header [label]="tr('Esta semana')" icon="trending-up" />
+
+            <div class="week-tiles">
+              <app-stat-tile
+                icon="pen-line"
+                [quiet]="true"
+                [value]="formatNumber(week.wordsWritten)"
+                [label]="tr('Palabras')"
+              />
+              <app-stat-tile
+                icon="clock"
+                [quiet]="true"
+                [value]="minutesLabel(week.activeSeconds)"
+                [label]="tr('Escribiendo')"
+              />
+              <app-stat-tile
+                icon="calendar"
+                [quiet]="true"
+                [value]="week.activeDays"
+                [label]="tr('Días activos')"
+              />
+              <app-stat-tile
+                icon="check-square"
+                [quiet]="true"
+                tone="success"
+                [value]="week.revisionsResolved"
+                [label]="tr('Revisiones')"
+              />
+            </div>
+          </section></scr-advanced-section>
+        }
+
+        <!-- ── Constancia ──────────────────────────────────────── -->
+        @if (gamification.dashboard()) {
+          <scr-advanced-section [label]="tr('Calendario de actividad')"><section class="panel heatmap-panel" data-scr-motion-node="secondary">
+            <app-section-header [label]="tr('Constancia')" icon="activity">
+              <a class="block-link" routerLink="/gamification/stats">
+                
+                {{ tr('Detalle') }} <app-icon name="chevron-right" size="14" />
+              </a>
+            </app-section-header>
+
+            <app-activity-heatmap [days]="heatmapDays()" [weeks]="12" />
+            @if (!hasActivity()) {
+              <p class="panel-empty">{{ tr('Tu calendario empezará a iluminarse con tu próxima sesión.') }}</p>
+            }
+          </section></scr-advanced-section>
+        }
+
+        <!-- ── Logros ──────────────────────────────────────────── -->
+        @if (gamification.dashboard()) {
+          <scr-advanced-section [label]="tr('Logros')"><section class="panel is-atmospheric achievements-panel" data-scr-motion-node="panel">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeAchievementsAtmosphere" />
+            <app-section-header [label]="tr('Logros')" icon="trophy">
+              <a class="block-link" routerLink="/gamification/achievements">
+                
+                {{ tr('Ver todos') }} <app-icon name="chevron-right" size="14" />
+              </a>
+            </app-section-header>
+
+            @if (recentAchievements().length) {
+              <ul class="award-list">
+                @for (item of recentAchievements(); track item.achievementId) {
+                  <li class="award-row">
+                    <span class="award-seal" aria-hidden="true">
+                      <app-achievement-asset [achievementKey]="item.achievement?.key ?? ''" [size]="24" />
+                    </span>
+
+                    <span class="award-copy">
+                      <strong class="scr-truncate">
+                        {{ item.achievement?.name || tr('Logro desbloqueado') }}
+                      </strong>
+                      <small>{{ relativeDate(item.unlockedAt) }}</small>
+                    </span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="panel-empty">{{ tr('Tu primer logro aparecerá aquí cuando lo desbloquees.') }}</p>
+            }
+          </section></scr-advanced-section>
+        }
+
+        <!-- ── Colección ───────────────────────────────────────── -->
+        @if (gamification.dashboard()) {
+          <scr-advanced-section [label]="tr('Mi colección')"><section class="panel is-atmospheric collection-panel" data-scr-motion-node="panel">
+            <app-visual-asset class="panel-atmosphere" assetKey="homeCollectionAtmosphere" />
+            <app-section-header [label]="tr('Colección')" icon="gem">
+              <a class="block-link" routerLink="/recompensas">
+                
+                {{ tr('Bóveda') }} <app-icon name="chevron-right" size="14" />
+              </a>
+            </app-section-header>
+
+            @if (unlockedRewards().length) {
+              <ul class="vault-list">
+                @for (item of unlockedRewards(); track item.rewardId) {
+                  <li class="vault-chip">
+                    <app-icon [name]="item.reward?.icon || 'gift'" size="14" />
+                    <span class="scr-truncate">{{ item.reward?.name || tr('Recompensa') }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="panel-empty">{{ tr('Aún no hay recompensas desbloqueadas. La bóveda te muestra cómo obtenerlas.') }}</p>
+            }
+          </section></scr-advanced-section>
+        }
+      </aside>
+    </div>
+  }
+</div>
+
+</ion-content>

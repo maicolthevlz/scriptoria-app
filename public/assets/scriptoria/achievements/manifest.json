@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "achievements": [
+    {
+      "key": "words_100",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_100.png"
+    },
+    {
+      "key": "words_1000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_1000.png"
+    },
+    {
+      "key": "words_10000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_10000.png"
+    },
+    {
+      "key": "words_50000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_50000.png"
+    },
+    {
+      "key": "words_100000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_100000.png"
+    },
+    {
+      "key": "words_500000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_500000.png"
+    },
+    {
+      "key": "words_1000000",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/words_1000000.png"
+    },
+    {
+      "key": "character_1",
+      "category": "CHARACTERS",
+      "src": "/assets/scriptoria/achievements/character_1.png"
+    },
+    {
+      "key": "character_10",
+      "category": "CHARACTERS",
+      "src": "/assets/scriptoria/achievements/character_10.png"
+    },
+    {
+      "key": "character_50",
+      "category": "CHARACTERS",
+      "src": "/assets/scriptoria/achievements/character_50.png"
+    },
+    {
+      "key": "character_100",
+      "category": "CHARACTERS",
+      "src": "/assets/scriptoria/achievements/character_100.png"
+    },
+    {
+      "key": "location_1",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/location_1.png"
+    },
+    {
+      "key": "location_10",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/location_10.png"
+    },
+    {
+      "key": "location_50",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/location_50.png"
+    },
+    {
+      "key": "worldbuilding_1",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/worldbuilding_1.png"
+    },
+    {
+      "key": "lore_50",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/lore_50.png"
+    },
+    {
+      "key": "streak_3",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/streak_3.png"
+    },
+    {
+      "key": "streak_7",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/streak_7.png"
+    },
+    {
+      "key": "streak_30",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/streak_30.png"
+    },
+    {
+      "key": "streak_100",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/streak_100.png"
+    },
+    {
+      "key": "streak_365",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/streak_365.png"
+    },
+    {
+      "key": "chapters_1",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/chapters_1.png"
+    },
+    {
+      "key": "chapters_10",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/chapters_10.png"
+    },
+    {
+      "key": "chapters_50",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/chapters_50.png"
+    },
+    {
+      "key": "scenes_1",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/scenes_1.png"
+    },
+    {
+      "key": "scenes_20",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/scenes_20.png"
+    },
+    {
+      "key": "ideas_10",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/ideas_10.png"
+    },
+    {
+      "key": "project_1",
+      "category": "PROJECTS",
+      "src": "/assets/scriptoria/achievements/project_1.png"
+    },
+    {
+      "key": "project_5",
+      "category": "PROJECTS",
+      "src": "/assets/scriptoria/achievements/project_5.png"
+    },
+    {
+      "key": "project_complete_1",
+      "category": "PROJECTS",
+      "src": "/assets/scriptoria/achievements/project_complete_1.png"
+    },
+    {
+      "key": "project_complete_3",
+      "category": "PROJECTS",
+      "src": "/assets/scriptoria/achievements/project_complete_3.png"
+    },
+    {
+      "key": "secret_midnight",
+      "category": "SECRET",
+      "src": "/assets/scriptoria/achievements/secret_midnight.png"
+    },
+    {
+      "key": "secret_dawn",
+      "category": "SECRET",
+      "src": "/assets/scriptoria/achievements/secret_dawn.png"
+    },
+    {
+      "key": "secret_1000_day",
+      "category": "SECRET",
+      "src": "/assets/scriptoria/achievements/secret_1000_day.png"
+    },
+    {
+      "key": "secret_all_types",
+      "category": "SECRET",
+      "src": "/assets/scriptoria/achievements/secret_all_types.png"
+    },
+    {
+      "key": "special_story_master",
+      "category": "SPECIAL",
+      "src": "/assets/scriptoria/achievements/special_story_master.png"
+    },
+    {
+      "key": "special_god_of_stories",
+      "category": "SPECIAL",
+      "src": "/assets/scriptoria/achievements/special_god_of_stories.png"
+    },
+    {
+      "key": "session_1",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/session_1.png"
+    },
+    {
+      "key": "session_10",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/session_10.png"
+    },
+    {
+      "key": "session_50",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/session_50.png"
+    },
+    {
+      "key": "session_goals_10",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/session_goals_10.png"
+    },
+    {
+      "key": "active_minutes_600",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/active_minutes_600.png"
+    },
+    {
+      "key": "chapter_finished_1",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/chapter_finished_1.png"
+    },
+    {
+      "key": "chapter_finished_10",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/chapter_finished_10.png"
+    },
+    {
+      "key": "revision_resolved_1",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/revision_resolved_1.png"
+    },
+    {
+      "key": "revision_resolved_10",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/revision_resolved_10.png"
+    },
+    {
+      "key": "badge_first_words",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/badge_first_words.png"
+    },
+    {
+      "key": "badge_wordsmith",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/badge_wordsmith.png"
+    },
+    {
+      "key": "badge_thousand_pages",
+      "category": "WRITING",
+      "src": "/assets/scriptoria/achievements/badge_thousand_pages.png"
+    },
+    {
+      "key": "badge_character_spark",
+      "category": "CHARACTERS",
+      "src": "/assets/scriptoria/achievements/badge_character_spark.png"
+    },
+    {
+      "key": "badge_world_cartographer",
+      "category": "WORLDBUILDING",
+      "src": "/assets/scriptoria/achievements/badge_world_cartographer.png"
+    },
+    {
+      "key": "badge_streak_flame",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/badge_streak_flame.png"
+    },
+    {
+      "key": "badge_chapter_complete",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/badge_chapter_complete.png"
+    },
+    {
+      "key": "badge_focus_hour",
+      "category": "CONSISTENCY",
+      "src": "/assets/scriptoria/achievements/badge_focus_hour.png"
+    },
+    {
+      "key": "badge_revision_master",
+      "category": "PRODUCTIVITY",
+      "src": "/assets/scriptoria/achievements/badge_revision_master.png"
+    },
+    {
+      "key": "badge_story_master",
+      "category": "SPECIAL",
+      "src": "/assets/scriptoria/achievements/badge_story_master.png"
+    },
+    {
+      "key": "badge_founder_constellation",
+      "category": "SPECIAL",
+      "src": "/assets/scriptoria/achievements/badge_founder_constellation.png"
+    },
+    {
+      "key": "badge_legendary_writer",
+      "category": "SPECIAL",
+      "src": "/assets/scriptoria/achievements/badge_legendary_writer.png"
+    }
+  ]
+}

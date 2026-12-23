@@ -1,0 +1,194 @@
+/*
+ * Theme-aware atmosphere
+ *
+ * The shell owns two fixed, paint-only layers: a slow ambient wash and a
+ * lightweight grain/constellation ornament. They never receive input and never
+ * alter document geometry. Theme and reward palettes flow in through tokens.
+ */
+
+@keyframes scr-atmosphere-drift {
+  0%, 100% {
+    opacity: .72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: .94;
+    transform: translate3d(1.5%, -1%, 0) scale(1.045);
+  }
+}
+
+body {
+  /* A Premium wallpaper is an optional layer. `none` is intentional while
+     the external art package is unavailable; the authored CSS composition
+     remains the deterministic fallback and never causes a broken request. */
+  background-color: var(--scr-bg);
+  background-image:
+    linear-gradient(var(--scr-theme-wallpaper-overlay, transparent), var(--scr-theme-wallpaper-overlay, transparent)),
+    var(--scr-theme-wallpaper, none),
+    var(--scr-atmosphere-canvas, var(--scr-bg));
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-attachment: fixed;
+}
+
+app-shell .shell {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+app-shell .shell::before,
+app-shell .shell::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+}
+
+app-shell .shell::before {
+  inset: -12vmax;
+  z-index: 0;
+  background: var(--scr-atmosphere-fog);
+  opacity: .78;
+  transform: translate3d(0, 0, 0);
+  animation: scr-atmosphere-drift var(--scr-duration-ambient) ease-in-out infinite;
+}
+
+app-shell .shell::after {
+  inset: 0;
+  z-index: 0;
+  background-image:
+    var(--scr-grain-image),
+    radial-gradient(circle at center, var(--scr-ornament-color) 0 1px, transparent 1.4px),
+    radial-gradient(circle at center, var(--scr-ornament-color) 0 .7px, transparent 1.1px);
+  background-position: 0 0, 28px 18px, 4px 7px;
+  background-size: 180px 180px, 196px 196px, 307px 307px;
+  mix-blend-mode: soft-light;
+  opacity: var(--scr-ornament-opacity);
+}
+
+app-shell .shell > .shell-viewport {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ionic's default content background is opaque. Let the shell atmosphere show
+   through normal routes; the focused writer keeps its dedicated canvas. */
+app-shell .shell:not([data-chrome='immersive']) ion-content {
+  --background: transparent;
+}
+
+/* A route-local Ionic variable otherwise wins over the shell rule and paints
+   a full opaque rectangle above an equipped global background. The focused
+   writer remains deliberately excluded: it owns a separate reading canvas. */
+html[data-profile-background]:not([data-profile-background='default'])
+  app-shell .shell:not([data-chrome='immersive']) ion-content {
+  --background: transparent !important;
+}
+
+/* Ambient effects can be turned off independently from Settings without
+   changing the selected colour theme. */
+html[data-ambient-enabled='false'] app-shell .shell::before,
+html[data-ambient-enabled='false'] app-shell .shell::after {
+  display: none;
+}
+
+app-shell .shell[data-chrome='immersive']::before {
+  opacity: .2;
+}
+
+app-shell .shell[data-chrome='immersive']::after {
+  opacity: .16;
+}
+
+/* Reusable material utilities for editorial panels and ornamented hero areas. */
+.scr-surface-atmospheric,
+[data-scr-surface='atmospheric'] {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--scr-surface-glass-strong);
+  background-image: var(--scr-surface-sheen);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--scr-text-primary) 4%, transparent);
+  backdrop-filter: var(--scr-glass-blur) saturate(112%);
+}
+
+.scr-ornament,
+[data-scr-ornament] {
+  position: relative;
+  isolation: isolate;
+}
+
+.scr-ornament::after,
+[data-scr-ornament]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 84% 18%, var(--scr-ornament-color) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 18% 78%, var(--scr-ornament-color) 0 .7px, transparent 1.1px);
+  background-size: 126px 126px, 184px 184px;
+  opacity: .8;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  /*
+   * The fog layer is dropped on phones, not just calmed down.
+   *
+   * It is a fixed, full-screen pair of low-alpha radial gradients sitting on
+   * top of the canvas — which already carries the same palette. On a small
+   * dark screen the warm lobe at `78% 4%` stops reading as a wash and starts
+   * reading as a rectangular patch in the corner, and because it is fixed it
+   * stays put while the content scrolls underneath, which is what makes it
+   * obvious. Confirmed by A/B on an Android device: hiding this layer removes
+   * the patch while the canvas keeps the theme's colour.
+   *
+   * It also removes one composited full-screen layer from every frame.
+   */
+  app-shell .shell::before {
+    display: none;
+  }
+
+  body {
+    background-image:
+      linear-gradient(var(--scr-theme-wallpaper-overlay, transparent), var(--scr-theme-wallpaper-overlay, transparent)),
+      var(--scr-theme-wallpaper-mobile, var(--scr-theme-wallpaper, none)),
+      var(--scr-atmosphere-canvas, var(--scr-bg));
+    background-attachment: scroll;
+  }
+
+  app-shell .shell::after {
+    background-image: var(--scr-grain-image);
+    background-size: 180px 180px;
+    opacity: var(--scr-grain-opacity);
+  }
+
+  .scr-surface-atmospheric,
+  [data-scr-surface='atmospheric'] {
+    background-color: var(--scr-surface-glass-strong);
+    backdrop-filter: none;
+  }
+}
+
+html[data-reduce-motion='true'] app-shell .shell::before,
+html[data-reduce-motion='true'] app-shell .shell::after {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-shell .shell::before,
+  app-shell .shell::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scr-surface-atmospheric,
+  [data-scr-surface='atmospheric'] {
+    background-color: var(--scr-panel-bg);
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,256 @@
+/*
+ * Scriptoria motion language
+ *
+ * Opt in with either a utility class (`scr-motion-section`) or the equivalent
+ * `data-scr-motion` attribute. Shared elements use `data-scr-view`; active Ionic
+ * pages are scoped so cached routes never create duplicate transition names.
+ */
+
+@keyframes scr-motion-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--scr-slide-page), 0) scale(var(--scr-motion-scale-from));
+  }
+}
+
+@keyframes scr-motion-page-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--scr-slide-page) * -.35), 0) scale(.994);
+  }
+}
+
+@keyframes scr-motion-section-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--scr-slide), 0);
+  }
+}
+
+@keyframes scr-motion-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--scr-distance-2), 0) scale(var(--scr-motion-scale-from));
+  }
+}
+
+@keyframes scr-motion-overlay-enter {
+  from { opacity: 0; }
+}
+
+@keyframes scr-motion-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--scr-distance-4), 0) scale(.99);
+  }
+}
+
+@keyframes scr-motion-tab-select {
+  0% { transform: translateY(var(--scr-distance-1)); opacity: .72; }
+  100% { transform: none; opacity: 1; }
+}
+
+@keyframes scr-motion-seal {
+  from { opacity: 0; transform: scale(.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.scr-motion-page,
+[data-scr-motion='page'] {
+  animation: scr-motion-page-enter var(--scr-duration-page) var(--scr-ease-enter) both;
+}
+
+.scr-motion-section,
+[data-scr-motion='section'] {
+  animation: scr-motion-section-enter var(--scr-duration-moderate) var(--scr-ease-enter) both;
+  animation-delay: var(--scr-motion-delay, 0ms);
+}
+
+.scr-motion-card,
+[data-scr-motion='card'] {
+  animation: scr-motion-card-enter var(--scr-duration-moderate) var(--scr-ease-enter) both;
+  animation-delay: var(--scr-motion-delay, 0ms);
+}
+
+.scr-motion-overlay,
+[data-scr-motion='overlay'][data-state='open'],
+[data-scr-motion='overlay'].is-visible,
+:where(.sheet-backdrop, .idea-backdrop, .modal-backdrop, .dialog-backdrop, .viewer) {
+  animation: scr-motion-overlay-enter var(--scr-duration-overlay) var(--scr-ease-standard) both;
+}
+
+:where([role='dialog'], .convert-sheet, .idea-sheet, .edit-sheet)[data-motion-ready],
+.scr-motion-dialog {
+  animation: scr-motion-dialog-enter var(--scr-duration-drawer) var(--scr-ease-enter) both;
+}
+
+/* Existing dialogs receive the same entrance without requiring page rewrites.
+   A local component animation can still win because :where() has zero weight. */
+:where([role='dialog']) {
+  animation: scr-motion-dialog-enter var(--scr-duration-drawer) var(--scr-ease-enter) both;
+}
+
+.scr-motion-seal,
+.scr-seal-in,
+[data-scr-motion='seal'] {
+  animation: scr-motion-seal var(--scr-duration-slow) var(--scr-ease-seal) both;
+}
+
+.scr-rise-in {
+  animation: scr-motion-section-enter var(--scr-duration) var(--scr-ease-enter) both;
+  animation-delay: var(--scr-stagger, 0ms);
+}
+
+/* A consistent material response for cards, buttons and other openable items. */
+.scr-interactive,
+.scr-motion-surface,
+[data-scr-motion='surface'] {
+  transition:
+    transform var(--scr-duration-fast) var(--scr-ease-enter),
+    border-color var(--scr-duration-fast) var(--scr-ease-standard),
+    background-color var(--scr-duration-fast) var(--scr-ease-standard),
+    box-shadow var(--scr-duration-fast) var(--scr-ease-standard),
+    color var(--scr-duration-fast) var(--scr-ease-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(.scr-interactive, .scr-motion-surface, [data-scr-motion='surface']):hover {
+    transform: translate3d(0, calc(var(--scr-lift) * -1), 0);
+    border-color: var(--scr-border-strong);
+    box-shadow: var(--scr-shadow-md);
+  }
+}
+
+:where(.scr-interactive, .scr-motion-surface, [data-scr-motion='surface']):active {
+  transform: translate3d(0, 0, 0) scale(.994);
+  transition-duration: var(--scr-duration-instant);
+}
+
+/* Tabs settle their label/icon when selection changes, without moving layout. */
+:where([role='tab'], [data-scr-motion='tab']) {
+  transition:
+    color var(--scr-duration-fast) var(--scr-ease-standard),
+    border-color var(--scr-duration-fast) var(--scr-ease-standard),
+    background-color var(--scr-duration-fast) var(--scr-ease-standard),
+    box-shadow var(--scr-duration-fast) var(--scr-ease-standard),
+    transform var(--scr-duration-fast) var(--scr-ease-enter);
+}
+
+:where([role='tab'][aria-selected='true'], [data-scr-motion='tab'].is-active) > :where(span, app-icon, svg) {
+  animation: scr-motion-tab-select var(--scr-duration) var(--scr-ease-enter) both;
+}
+
+:where([role='tab'], [data-scr-motion='tab']):active {
+  transform: scale(.975);
+}
+
+/* View-transition names are intentionally finite. Dynamic entities continue to
+   provide unique inline names, while these cover stable shell/editorial pieces. */
+[data-scr-view='sidebar'] { view-transition-name: scr-shell-sidebar; }
+[data-scr-view='topbar'] { view-transition-name: scr-shell-topbar; }
+[data-scr-view='bottom-nav'] { view-transition-name: scr-shell-bottom-nav; }
+
+.ion-page:not(.ion-page-hidden) [data-scr-view='page-title'] {
+  // Ionic keeps outgoing/incoming pages alive in the same DOM snapshot. A
+  // shared editorial title cannot be globally unique in that lifecycle.
+  // Keep root/shell/entity transitions, but do not opt these titles in.
+  view-transition-name: none;
+}
+
+.ion-page-hidden [data-scr-view] {
+  view-transition-name: none !important;
+}
+
+::view-transition-old(root) {
+  animation: scr-motion-page-exit var(--scr-duration-page) var(--scr-ease-exit) both;
+}
+
+::view-transition-new(root) {
+  animation: scr-motion-page-enter var(--scr-duration-page) var(--scr-ease-enter) both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(scr-page-title),
+::view-transition-new(scr-page-title) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--scr-duration-slow);
+  animation-timing-function: var(--scr-ease-enter);
+}
+
+::view-transition-group(scr-shell-sidebar),
+::view-transition-group(scr-shell-topbar),
+::view-transition-group(scr-shell-bottom-nav) {
+  animation-duration: var(--scr-duration-fast);
+}
+
+html[data-writer-entry='true']::view-transition-old(root) {
+  animation-name: scr-motion-overlay-enter;
+  animation-direction: reverse;
+  animation-timing-function: var(--scr-ease-exit);
+}
+
+html[data-writer-entry='true']::view-transition-new(root) {
+  animation-name: scr-motion-overlay-enter;
+  animation-timing-function: var(--scr-ease-enter);
+}
+
+/* Keyboard focus remains crisp in every theme and above translucent surfaces. */
+:is(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  outline: 2px solid var(--scr-focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--scr-focus-halo);
+}
+
+/* Browsers without View Transitions still get one restrained page entrance. */
+@supports not (view-transition-name: root) {
+  .ion-page:not(.ion-page-hidden) {
+    animation: scr-motion-page-enter var(--scr-duration-page) var(--scr-ease-enter) both;
+  }
+}
+
+/* Both accessibility sources are first-class: the app preference is not a
+   weaker approximation of the operating-system preference. */
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition-delay: 0ms !important;
+  transition-duration: 1ms !important;
+}
+
+html[data-reduce-motion='true']::view-transition-group(*),
+html[data-reduce-motion='true']::view-transition-old(*),
+html[data-reduce-motion='true']::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

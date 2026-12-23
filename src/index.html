@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <title>Scriptoria</title>
+    <base href="/">
+    <!--
+      `interactive-widget=resizes-content` makes the *layout* viewport shrink
+      when the on-screen keyboard opens, so `dvh`, `innerHeight` and every
+      layout that depends on them track the space actually left to the writer.
+
+      This is what does the work on modern Android, not the Activity's
+      `adjustResize`: from targetSdk 35 the app is edge-to-edge by default and
+      the system no longer resizes the window for the IME. Verified on an
+      Android 17 emulator — without this, opening the keyboard left
+      `innerHeight` at its full 914px while the visual viewport dropped to 578.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="description" content="Scriptoria — tus ideas, tu mundo, tu historia.">
+    <meta name="theme-color" content="#151818">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" type="image/png" sizes="32x32" href="app-icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="app-icons/icon-16.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="app-icons/icon-180.png">
+    <style>
+      /* Paint the brand surface before Angular or the stylesheet resolve, so
+         boot never flashes white. Overwritten as soon as tokens.scss lands. */
+      html { background: #151818; color-scheme: dark; }
+      html[data-theme='light'] { background: #f7f4ee; color-scheme: light; }
+      html[data-theme='violet'] { background: #0d0a17; color-scheme: dark; }
+      html[data-theme='halloween'] { background: #0c0812; color-scheme: dark; }
+      html[data-theme='christmas'] { background: #0b1310; color-scheme: dark; }
+
+      /* An equipped reward theme outranks the base preference here too, so the
+         first paint is already the palette the writer chose.
+
+         Every theme in tokens.scss needs a line here or its first frame is the
+         base surface. `cafe_medianoche` and `marea_de_tinta` shipped without
+         one and flashed the default on every cold start. */
+      html[data-reward-theme='parchment'] { background: #f3e5c4; color-scheme: light; }
+      html[data-reward-theme='sine'] { background: #090712; color-scheme: dark; }
+      html[data-reward-theme='cyberpunk'] { background: #020c12; color-scheme: dark; }
+      html[data-reward-theme='forest'] { background: #09110b; color-scheme: dark; }
+      html[data-reward-theme='biblioteca_eterna'] { background: #191410; color-scheme: dark; }
+      html[data-reward-theme='nocturno'] { background: #0a0d1a; color-scheme: dark; }
+      html[data-reward-theme='archivo_real'] { background: #17110c; color-scheme: dark; }
+      html[data-reward-theme='vacio_cosmico'] { background: #05060f; color-scheme: dark; }
+      html[data-reward-theme='bosque_arcano'] { background: #0b1510; color-scheme: dark; }
+      html[data-reward-theme='cyber_scriptorium'] { background: #04100b; color-scheme: dark; }
+      html[data-reward-theme='santuario_celestial'] { background: #fbf7ef; color-scheme: light; }
+      html[data-reward-theme='tinta_carmesi'] { background: #14090b; color-scheme: dark; }
+      html[data-reward-theme='manga_studio'] { background: #f7f7f8; color-scheme: light; }
+      html[data-reward-theme='the_last_writer'] { background: #0d0e0c; color-scheme: dark; }
+      html[data-reward-theme='eterno_tinta'] { background: #0a0f14; color-scheme: dark; }
+      html[data-reward-theme='toxico'] { background: #0a0f04; color-scheme: dark; }
+      html[data-reward-theme='medieval'] { background: #1a1611; color-scheme: dark; }
+      html[data-reward-theme='gotico'] { background: #0e0a12; color-scheme: dark; }
+      html[data-reward-theme='noir'] { background: #0c0c0d; color-scheme: dark; }
+      html[data-reward-theme='abisal'] { background: #03121c; color-scheme: dark; }
+      html[data-reward-theme='volcanico'] { background: #120806; color-scheme: dark; }
+      html[data-reward-theme='taberna'] { background: #160f09; color-scheme: dark; }
+      html[data-reward-theme='invierno'] { background: #eef3f7; color-scheme: light; }
+      html[data-reward-theme='desierto'] { background: #f5ede0; color-scheme: light; }
+      html[data-reward-theme='maquina'] { background: #17181a; color-scheme: dark; }
+      html[data-reward-theme='vhs'] { background: #0d0716; color-scheme: dark; }
+      html[data-reward-theme='oraculo'] { background: #0c0a1e; color-scheme: dark; }
+      html[data-reward-theme='jardin'] { background: #f4f7f0; color-scheme: light; }
+      html[data-reward-theme='ferrovia'] { background: #101613; color-scheme: dark; }
+      html[data-reward-theme='osario'] { background: #141310; color-scheme: dark; }
+      html[data-reward-theme='violet'] { background: #0d0a17; color-scheme: dark; }
+      html[data-reward-theme='cafe_medianoche'] { background: #17110c; color-scheme: dark; }
+      html[data-reward-theme='marea_de_tinta'] { background: #0a1018; color-scheme: dark; }
+      html[data-reward-theme='aurora_vellum'] { background: #071315; color-scheme: dark; }
+      html[data-reward-theme='eclipse_codex'] { background: #08070a; color-scheme: dark; }
+      html[data-reward-theme='metropolis_nocturne'] { background: #050a12; color-scheme: dark; }
+      html[data-reward-theme='archivo_viviente'] { background: #0b0c0a; color-scheme: dark; }
+      html[data-reward-theme='halloween_coven'] { background: #120b18; color-scheme: dark; }
+      html[data-reward-theme='halloween_moonlit'] { background: #0c0a18; color-scheme: dark; }
+    </style>
+    <script>
+      // Restore the persisted theme synchronously — the settings service is
+      // async and a mismatched first paint is the most visible jank we have.
+      (function () {
+        function storedSettings() {
+          var prefix = 'scriptoria.global-settings.v1.';
+          var fallback = null;
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (!key || key.indexOf(prefix) !== 0) continue;
+            var parsed = JSON.parse(localStorage.getItem(key) || 'null');
+            if (!parsed || !parsed.settings) continue;
+            if (key !== prefix + 'anonymous') return parsed.settings;
+            fallback = parsed.settings;
+          }
+          return fallback;
+        }
+
+        var root = document.documentElement;
+        var settings = null;
+        try {
+          settings = storedSettings();
+        } catch (error) {
+          console.warn('[scriptoria] preferencias no legibles, se usa el tema por defecto', error);
+        }
+
+        var theme = (settings && settings.theme) || 'dark';
+        if (theme === 'system') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
+
+        // Equipped reward theme, restored before first paint. Key must match
+        // REWARD_THEME_STORAGE_KEY in reward-personalization.service.ts.
+        try {
+          var rewardTheme = localStorage.getItem('scriptoria.reward-theme.v1');
+          if (rewardTheme) root.dataset.rewardTheme = rewardTheme;
+        } catch (error) {
+          /* Storage unavailable: the theme still applies once Angular boots. */
+        }
+      })();
+    </script>
+  </head>
+  <body><app-root></app-root></body>
+</html>

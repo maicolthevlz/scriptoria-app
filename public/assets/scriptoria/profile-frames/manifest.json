@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "assetType": "profile-frame-overlay",
+  "format": "webp",
+  "canvas": "1024x1024",
+  "transparentBackground": true,
+  "center": {
+    "x": 0.5,
+    "y": 0.5,
+    "radius": 0.34,
+    "clearForAvatar": true
+  },
+  "assets": [
+    {
+      "id": "aro-de-tinta",
+      "name": "Aro de Tinta",
+      "rarity": "COMMON",
+      "file": "common/aro-de-tinta.webp"
+    },
+    {
+      "id": "bronce-del-escritor",
+      "name": "Bronce del Escritor",
+      "rarity": "COMMON",
+      "file": "common/bronce-del-escritor.webp"
+    },
+    {
+      "id": "papel-envejecido",
+      "name": "Papel Envejecido",
+      "rarity": "COMMON",
+      "file": "common/papel-envejecido.webp"
+    },
+    {
+      "id": "pluma-lunar",
+      "name": "Pluma Lunar",
+      "rarity": "RARE",
+      "file": "rare/pluma-lunar.webp"
+    },
+    {
+      "id": "constelacion-de-archivo",
+      "name": "Constelacion de Archivo",
+      "rarity": "RARE",
+      "file": "rare/constelacion-de-archivo.webp"
+    },
+    {
+      "id": "vides-de-medianoche",
+      "name": "Vides de Medianoche",
+      "rarity": "RARE",
+      "file": "rare/vides-de-medianoche.webp"
+    },
+    {
+      "id": "aurora-vellum",
+      "name": "Aurora Vellum",
+      "rarity": "EPIC",
+      "file": "epic/aurora-vellum.webp"
+    },
+    {
+      "id": "codigo-del-eclipse",
+      "name": "Codigo del Eclipse",
+      "rarity": "EPIC",
+      "file": "epic/codigo-del-eclipse.webp"
+    },
+    {
+      "id": "metropolis-nocturna",
+      "name": "Metropolis Nocturna",
+      "rarity": "EPIC",
+      "file": "epic/metropolis-nocturna.webp"
+    },
+    {
+      "id": "cronica-celeste",
+      "name": "Cronica Celeste",
+      "rarity": "EPIC",
+      "file": "epic/cronica-celeste.webp"
+    },
+    {
+      "id": "archivo-viviente",
+      "name": "Archivo Viviente",
+      "rarity": "LEGENDARY",
+      "file": "legendary/archivo-viviente.webp"
+    },
+    {
+      "id": "corona-del-manuscrito",
+      "name": "Corona del Manuscrito",
+      "rarity": "LEGENDARY",
+      "file": "legendary/corona-del-manuscrito.webp"
+    },
+    {
+      "id": "orbita-de-la-musa",
+      "name": "Orbita de la Musa",
+      "rarity": "LEGENDARY",
+      "file": "legendary/orbita-de-la-musa.webp"
+    },
+    {
+      "id": "forja-de-estrellas",
+      "name": "Forja de Estrellas",
+      "rarity": "LEGENDARY",
+      "file": "legendary/forja-de-estrellas.webp"
+    },
+    {
+      "id": "trono-de-tinta",
+      "name": "Trono de Tinta",
+      "rarity": "MYTHIC",
+      "file": "mythic/trono-de-tinta.webp"
+    },
+    {
+      "id": "grimorio-astral",
+      "name": "Grimorio Astral",
+      "rarity": "MYTHIC",
+      "file": "mythic/grimorio-astral.webp"
+    },
+    {
+      "id": "portal-del-autor",
+      "name": "Portal del Autor",
+      "rarity": "MYTHIC",
+      "file": "mythic/portal-del-autor.webp"
+    },
+    {
+      "id": "santuario-del-relato",
+      "name": "Santuario del Relato",
+      "rarity": "MYTHIC",
+      "file": "mythic/santuario-del-relato.webp"
+    },
+    {
+      "id": "fundador",
+      "name": "Fundador",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/fundador.webp"
+    },
+    {
+      "id": "beta-pioneer",
+      "name": "Beta Pioneer",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/beta-pioneer.webp"
+    },
+    {
+      "id": "primer-capitulo",
+      "name": "Primer Capitulo",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/primer-capitulo.webp"
+    },
+    {
+      "id": "maestro-de-vineta",
+      "name": "Maestro de Vineta",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/maestro-de-vineta.webp"
+    },
+    {
+      "id": "leyenda-scriptoria",
+      "name": "Leyenda Scriptoria",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/leyenda-scriptoria.webp"
+    },
+    {
+      "id": "desarrollador",
+      "name": "Desarrollador",
+      "rarity": "EXCLUSIVE",
+      "file": "exclusive/desarrollador.webp"
+    },
+    {
+      "id": "halloween-cobweb-ink",
+      "name": "Telarana de Tinta",
+      "rarity": "RARE",
+      "file": "../halloween/frames/cobweb-ink.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-moon-vine",
+      "name": "Enredadera Lunar",
+      "rarity": "EPIC",
+      "file": "../halloween/frames/moon-vine.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-pumpkin-filigree",
+      "name": "Filigrana de Calabaza",
+      "rarity": "LEGENDARY",
+      "file": "../halloween/frames/pumpkin-filigree.webp",
+      "event": "HALLOWEEN"
+    },
+    {
+      "id": "halloween-eclipse-halo",
+      "name": "Halo del Eclipse",
+      "rarity": "MYTHIC",
+      "file": "../halloween/frames/eclipse-halo.webp",
+      "event": "HALLOWEEN"
+    }
+  ]
+}

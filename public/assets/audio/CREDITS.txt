@@ -1,0 +1,29 @@
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+Commercial use, modification and redistribution allowed.
+Adaptation: mono 22.05 kHz, excerpt and overlap-add loop, Vorbis encoding.
+Keyboard: Copyright 2012 eklee https://freesound.org/people/eklee/
+Copyright 2012 qubodup https://freesound.org/people/qubodup/ (single-key extraction). Scriptoria adaptation: timed sequence and loop.
+
+Piano entre líneas — Emma_MA — CC0-1.0 — https://opengameart.org/content/haunting-piano
+Luna sobre el reino — RandomMind — CC0-1.0 — https://opengameart.org/content/fantasy-rising-moon
+La orilla de los sueños — Chloe Wolfe — CC0-1.0 — https://opengameart.org/content/ambient-the-beach-where-dreams-die
+Un secreto a medianoche — nene — CC0-1.0 — https://opengameart.org/content/mysterious
+Tierras silenciosas — SubspaceAudio — CC0-1.0 — https://opengameart.org/content/horror-atmosphere
+Tras el horizonte — Emma_MA — CC0-1.0 — https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+Tinta y vinilo — omfgdude — CC0-1.0 — https://opengameart.org/content/lofi-hip-hop-loop
+Cartas sin enviar — extenz — CC0-1.0 — https://opengameart.org/content/emotional-piano-loop
+Una página más — cynicmusic — CC0-1.0 — https://opengameart.org/content/calm-relax-1-synthwave-421k
+Lluvia en la ventana — Ylmir — CC0-1.0 — https://opengameart.org/content/rain-loopable
+Tormenta lejana — OroborosNZ — CC0-1.0 — https://freesound.org/people/OroborosNZ/sounds/141251
+Junto a la chimenea — AntumDeluge — CC0-1.0 — https://opengameart.org/content/fire-crackling
+Claro del bosque — EpicWizard — CC0-1.0 — https://freesound.org/people/EpicWizard/sounds/394291
+Aire entre las hojas — IgnasD — CC0-1.0 — https://opengameart.org/content/wind
+Frente al océano — INNORECORDS — CC0-1.0 — https://freesound.org/people/INNORECORDS/sounds/456899
+Mesa junto al café — priesjensen — CC0-1.0 — https://freesound.org/people/priesjensen/sounds/482990
+Sala de lectura — xkeril — CC0-1.0 — https://freesound.org/people/xkeril/sounds/613781
+El roce de la pluma — marcoman89 — CC0-1.0 — https://freesound.org/people/marcoman89/sounds/194905
+Entre páginas — OwlishMedia — CC0-1.0 — https://opengameart.org/content/sound-effects-pack
+Teclas suaves — eklee; qubodup (extracción) — CC-BY-3.0 — https://opengameart.org/content/single-key-press-sounds
+El jardín de noche — Wolfgang_ — CC0-1.0 — https://opengameart.org/content/crickets-ambient-noise-loopable
+Ruido marrón — Scriptoria · síntesis reproducible — CC0-1.0 — tools/audio/package.py
