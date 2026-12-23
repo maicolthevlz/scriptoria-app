@@ -7,7 +7,7 @@ conexión.
 Este repositorio contiene **solo el frontend** (Angular + Ionic). El backend en Supabase
 (migraciones SQL, políticas de seguridad y funciones) y el proyecto nativo de Android son privados.
 
-**[Descargar el APK beta](../../releases/latest)**: usa la nube real de Scriptoria, así que pide
+**[Descargar el APK beta](../../releases)**: usa la nube real de Scriptoria, así que pide
 crear una cuenta.
 
 | Bienvenida | Inicio con sesión |
